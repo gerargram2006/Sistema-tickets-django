@@ -49,8 +49,14 @@ Orden cuando toca modelos: `makemigrations` → `migrate` → `runserver`.
 - `Ticket.prioridad()` evalúa la fórmula postfija `"impacto peso * dias +"` desde `tickets/estructuras/arbol_expresion.py` (`construir_postfija` / `evaluar_con_variables`). No tocar sin entender la notación postfija.
 - Los usuarios de prueba (`cliente_prueba`, `agente_prueba`, `admin`) **no se crean con un comando `crear_usuarios`** (ese comando no existe en el repo). Círlos desde `/admin/` y agréguelos a los grupos `Cliente` o `Agente`.
 
+## Seguridad
+
+- La configuración sensible se lee de variables de entorno: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_SECURE_SSL_REDIRECT` y `DJANGO_SECURE_HSTS_SECONDS`. En desarrollo hay valores por defecto; con `DJANGO_DEBUG=False` se exige `DJANGO_SECRET_KEY`.
+- El login tiene rate limiting por IP (5 intentos fallidos / 5 minutos) mediante `tickets.middleware.LoginRateLimitMiddleware`.
+- Las cookies seguras, HTTPS y HSTS solo se activan cuando `DEBUG=False`.
+- No hay `.env` ni CI configurado.
+
 ## Qué NO asumir
 
-- No hay `.env`, ni variables de entorno secretas, ni CI configurado. `DEBUG = True` y `SECRET_KEY` están hardcodeados en `config/settings.py` (solo desarrollo).
 - No hay lint, formatter ni typecheck configurados en el repo.
 - No hay tests de integración ni servicios externos requeridos (sqlite embebido, email por consola).

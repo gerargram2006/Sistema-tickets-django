@@ -51,8 +51,8 @@ La postfija no necesita paréntesis ni precedencia, el árbol se construye con u
 4. Crear la base de datos:
    python manage.py migrate
 
-5. Crear los usuarios de prueba:
-   python manage.py crear_usuarios
+5. Crear el superusuario (te pedirá usuario y contraseña):
+   python manage.py createsuperuser
 
 6. Iniciar el servidor:
    python manage.py runserver
@@ -61,11 +61,20 @@ La postfija no necesita paréntesis ni precedencia, el árbol se construye con u
 
 ## Usuarios de prueba
 
-| Rol | Usuario | Contraseña |
+Los usuarios se crean desde el panel de administración (`/admin/`) o con `python manage.py createsuperuser`. Las contraseñas no se guardan en el repositorio: defínelas al crear cada usuario y agrega al usuario correspondiente a los grupos `Cliente` o `Agente`.
+
+## Variables de entorno de seguridad
+
+| Variable | Descripción | Valor por defecto (desarrollo) |
 |---|---|---|
-| Cliente | cliente_prueba | Cliente123! |
-| Agente | agente_prueba | Agente123! |
-| Administrador | admin | Admin123! |
+| `DJANGO_SECRET_KEY` | Clave secreta de Django | Clave insegura solo para desarrollo |
+| `DJANGO_DEBUG` | Activa el modo depuración | `True` |
+| `DJANGO_ALLOWED_HOSTS` | Hosts permitidos, separados por coma | `127.0.0.1,localhost` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Orígenes de confianza para CSRF | vacío |
+| `DJANGO_SECURE_SSL_REDIRECT` | Forzar HTTPS en producción | `True` |
+| `DJANGO_SECURE_HSTS_SECONDS` | Duración de HSTS en segundos | `31536000` |
+
+En producción define al menos `DJANGO_SECRET_KEY` y `DJANGO_DEBUG=False`; de lo contrario Django no arrancará.
 
 ## Red de derivación entre áreas
 
