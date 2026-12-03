@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase, TestCase
 from .models import Area
-from .estructuras.red import red_de_areas
+from .estructuras.red import red_de_areas, ruta_mas_corta
 from .estructuras.arbol_bst import (
     construir_balanceado,
     a_lista,
@@ -103,3 +103,22 @@ class RankingTest(TestCase):
     def test_tablero_pide_login(self):
         respuesta = self.client.get("/tablero/")
         self.assertEqual(respuesta.status_code, 302)
+
+
+class RutaAreasTest(TestCase):
+    def test_ruta_con_escala(self):
+        mesa = Area.objects.create(nombre="Mesa de ayuda")
+        redes = Area.objects.create(nombre="Redes")
+        seguridad = Area.objects.create(nombre="Seguridad")
+        mesa.deriva_a.add(redes)
+        redes.deriva_a.add(seguridad)
+        red = red_de_areas(Area.objects.order_by("nombre"))
+        self.assertEqual(ruta_mas_corta(red, "Mesa de ayuda", "Seguridad"),
+                         ["Mesa de ayuda", "Redes", "Seguridad"])
+
+    def test_sin_ruta_de_vuelta(self):
+        mesa = Area.objects.create(nombre="Mesa de ayuda")
+        redes = Area.objects.create(nombre="Redes")
+        mesa.deriva_a.add(redes)
+        red = red_de_areas(Area.objects.order_by("nombre"))
+        self.assertEqual(ruta_mas_corta(red, "Redes", "Mesa de ayuda"), [])

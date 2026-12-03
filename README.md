@@ -108,3 +108,29 @@ Porque las derivaciones son dirigidas (en un solo sentido): que Mesa de ayuda de
 ### b) ¿Qué guarda cada fila de la tabla intermedia que crea el `ManyToManyField`?
 
 Guarda un par `(área de origen, área de destino)` usando sus claves primarias (`from_area_id`, `to_area_id`), que representa una arista dirigida del grafo.
+
+## Sistema publicado
+
+Enlace: https://usuario.pythonanywhere.com
+
+```mermaid
+graph LR
+    N[Navegador] --> S[PythonAnywhere]
+    S --> P[Sistema de Tickets]
+    P --> B[(SQLite)]
+    P --> DJ[Django]
+    P --> RF[djangorestframework]
+    DJ --> A[asgiref]
+    DJ --> Q[sqlparse]
+    DJ --> T[tzdata]
+```
+
+## Preguntas Semana 16
+
+### a) ¿Por qué usaron BFS y no DFS para encontrar la ruta con menos derivaciones?
+
+Porque BFS recorre el grafo por niveles (primero a distancia 1, luego 2, etc.), lo que garantiza que la primera vez que llega al área destino lo hace por el camino con menos derivaciones. DFS profundiza por una rama primero y puede encontrar un camino más largo.
+
+### b) ¿Qué pasaría en PythonAnywhere si `requirements.txt` no tuviera Django?
+
+Al ejecutar `pip install -r requirements.txt` en el entorno virtual de PythonAnywhere, Django no se instalaría y la aplicación fallaría al arrancar con `ModuleNotFoundError: No module named 'django'`.

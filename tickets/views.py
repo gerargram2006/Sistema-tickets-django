@@ -8,7 +8,7 @@ from .forms import TicketForm
 from .historial import HistorialComentarios
 from django.contrib.auth.models import User
 from .estructuras.ranking import ranking_agentes
-from .estructuras.red import red_de_areas
+from .estructuras.red import red_de_areas, ruta_mas_corta
 
 def buscar_articulo(titulo_buscado):
     # Se obtienen todos los artículos y se ordenan alfabéticamente
@@ -130,3 +130,16 @@ def red_areas(request):
         })
     return render(request, "tickets/red_areas.html",
                   {"nombres": red.nombres, "filas": filas})
+
+
+@login_required
+def ruta_areas(request):
+    areas = Area.objects.order_by("nombre")
+    desde = request.GET.get("desde", "")
+    hasta = request.GET.get("hasta", "")
+    ruta = None
+    if desde and hasta:
+        red = red_de_areas(areas)
+        ruta = ruta_mas_corta(red, desde, hasta)
+    return render(request, "tickets/ruta_areas.html",
+                  {"areas": areas, "desde": desde, "hasta": hasta, "ruta": ruta})
