@@ -7,11 +7,11 @@
     <div>
         <span class="eyebrow">Centro de soporte</span>
         <h1>
-            {% if es_agente %}Tickets urgentes{% else %}Mis tickets{% endif %}
+            {% if es_agente %}Tickets del sistema{% else %}Mis tickets{% endif %}
         </h1>
         <p>
             {% if es_agente %}
-                Cola priorizada por impacto, categoría y días de espera.
+                Listado de todos los tickets ordenados por fecha.
             {% else %}
                 Tickets creados por ti. Usa el filtro para ver por estado.
             {% endif %}

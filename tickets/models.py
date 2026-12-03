@@ -7,6 +7,14 @@ from .estructuras.arbol_expresion import construir_postfija, evaluar_con_variabl
 
 
 FORMULA_PRIORIDAD = "impacto peso * dias +"
+_ARBOL_PRIORIDAD = None
+
+
+def _obtener_arbol_prioridad():
+    global _ARBOL_PRIORIDAD
+    if _ARBOL_PRIORIDAD is None:
+        _ARBOL_PRIORIDAD = construir_postfija(FORMULA_PRIORIDAD)
+    return _ARBOL_PRIORIDAD
 
 
 class Usuario(models.Model):
@@ -91,7 +99,7 @@ class Ticket(models.Model):
             "peso": self.categoria.peso if self.categoria else 1,
             "dias": (timezone.now() - self.creado).days,
         }
-        arbol = construir_postfija(FORMULA_PRIORIDAD)
+        arbol = _obtener_arbol_prioridad()
         return evaluar_con_variables(arbol, valores)
 
     def __str__(self):

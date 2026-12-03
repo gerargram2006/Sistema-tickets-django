@@ -36,17 +36,18 @@ def lista_tickets(request):
     es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
 
     if es_agente:
-        tickets = Ticket.objects.all().order_by("-creado")
+        tickets = Ticket.objects.all().select_related("categoria", "creado_por").order_by("-creado")
     else:
-        tickets = Ticket.objects.filter(creado_por=request.user).order_by("-creado")
-        estado_filtro = request.GET.get("estado")
-        if estado_filtro in dict(Ticket.ESTADOS):
-            tickets = tickets.filter(estado=estado_filtro)
+        tickets = Ticket.objects.filter(creado_por=request.user).select_related("categoria").order_by("-creado")
+
+    estado_filtro = request.GET.get("estado")
+    if estado_filtro in dict(Ticket.ESTADOS):
+        tickets = tickets.filter(estado=estado_filtro)
 
     return render(request, "tickets/lista.html", {
         "tickets": tickets,
         "es_agente": es_agente,
-        "estado_actual": request.GET.get("estado", "abierto"),
+        "estado_actual": estado_filtro if estado_filtro else "",
     })
 
 @login_required
@@ -59,7 +60,10 @@ def detalle_ticket(request, ticket_id):
     comentarios = ticket.comentarios.order_by("fecha")
 
     historial = HistorialComentarios(comentarios)
-    pos = int(request.GET.get("pos", 0))
+    try:
+        pos = max(0, min(int(request.GET.get("pos", "0")), max(0, len(comentarios) - 1)))
+    except (TypeError, ValueError):
+        pos = 0
     for _ in range(pos):
         historial.siguiente()
 
@@ -73,15 +77,19 @@ def detalle_ticket(request, ticket_id):
 
 @login_required
 def crear_ticket_form(request):
+    es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
     if request.method == "POST":
-        form = TicketForm(request.POST)
+        form = TicketForm(request.POST, es_agente=es_agente)
         if form.is_valid():
             ticket = form.save(commit=False)
             ticket.creado_por = request.user
             ticket.save()
+            if ticket.estado == "completado" and ticket.resuelto_por is None:
+                ticket.resuelto_por = request.user
+                ticket.save(update_fields=["resuelto_por"])
             return redirect("lista_tickets")
     else:
-        form = TicketForm()
+        form = TicketForm(es_agente=es_agente)
     return render(request, "tickets/form_ticket.html", {"form": form, "titulo_pagina": "Nuevo ticket"})
 
 
@@ -93,12 +101,15 @@ def editar_ticket_form(request, ticket_id):
     else:
         ticket = get_object_or_404(Ticket, id=ticket_id, creado_por=request.user)
     if request.method == "POST":
-        form = TicketForm(request.POST, instance=ticket)
+        form = TicketForm(request.POST, instance=ticket, es_agente=es_agente)
         if form.is_valid():
-            form.save()
+            ticket = form.save()
+            if ticket.estado == "completado" and ticket.resuelto_por is None:
+                ticket.resuelto_por = request.user
+                ticket.save(update_fields=["resuelto_por"])
             return redirect("detalle_ticket", ticket_id=ticket.id)
     else:
-        form = TicketForm(instance=ticket)
+        form = TicketForm(instance=ticket, es_agente=es_agente)
     return render(request, "tickets/form_ticket.html", {"form": form, "titulo_pagina": "Editar ticket"})
 
 
@@ -108,6 +119,12 @@ class TicketListView(LoginRequiredMixin, ListView):
     context_object_name = "tickets"
     paginate_by = 5
     ordering = ["-creado"]
+
+    def get_queryset(self):
+        es_agente = self.request.user.groups.filter(name="Agente").exists() or self.request.user.is_superuser
+        if es_agente:
+            return Ticket.objects.all().select_related("categoria", "creado_por")
+        return Ticket.objects.filter(creado_por=self.request.user).select_related("categoria")
 
 @login_required
 def tablero(request):
