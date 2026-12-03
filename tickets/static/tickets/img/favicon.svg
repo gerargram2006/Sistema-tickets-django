@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Soporte Tickets">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#354073"/>
+      <stop offset="100%" stop-color="#1d2445"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7aa2f7"/>
+      <stop offset="100%" stop-color="#4f70a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <path d="M15 22a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v5.5a4.5 4.5 0 0 0 0 9V42a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4v-5.5a4.5 4.5 0 0 0 0-9V22z" fill="#ffffff" fill-opacity="0.14"/>
+  <rect x="44" y="13" width="9" height="9" rx="4.5" fill="url(#accent)"/>
+  <text x="32" y="40" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" font-weight="800" letter-spacing="1">ST</text>
+</svg>

@@ -30,6 +30,19 @@ class TicketForm(forms.ModelForm):
             self.fields.pop("agente_asignado", None)
             self.fields.pop("area", None)
 
+        self.fields["titulo"].widget.attrs.update({
+            "placeholder": "Ej. Error al iniciar sesión en el portal",
+        })
+        self.fields["descripcion"].widget.attrs.update({
+            "rows": 4,
+            "placeholder": "Describe el problema, pasos para reproducirlo y cualquier detalle útil...",
+        })
+        for field in self.fields.values():
+            widget = field.widget
+            css_class = "form-select" if isinstance(widget, forms.Select) else "form-control"
+            existing = widget.attrs.get("class", "")
+            widget.attrs["class"] = f"{existing} {css_class}".strip()
+
     def clean_impacto(self):
         impacto = self.cleaned_data.get("impacto") or 1
         if impacto < 1 or impacto > 5:

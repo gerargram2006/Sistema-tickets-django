@@ -9,12 +9,30 @@
         <h1>{{ titulo_pagina }}</h1>
         <p>Completa la información para priorizar y asignar correctamente la atención.</p>
     </div>
+    <a href="{% url 'lista_tickets' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
 </section>
+
 <div class="surface-card" style="max-width: 760px;">
     <div class="card-body">
-        <form method="post">
+        <form method="post" novalidate>
             {% csrf_token %}
-            {{ form.as_p }}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
             <div class="d-flex gap-2 mt-4">
                 <button type="submit" class="btn btn-primary px-4">Guardar ticket</button>
                 <a href="{% url 'lista_tickets' %}" class="btn btn-outline-secondary">Cancelar</a>

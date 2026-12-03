@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acceso bloqueado temporalmente · Soporte</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'tickets/img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tickets/css/styles.css' %}">
+</head>
+<body class="login-page">
+<main class="login-card has-error text-center">
+    <div class="app-brand justify-content-center mb-4">
+        <span class="brand-mark" aria-hidden="true">ST</span>
+        <span class="text-start"><strong>Soporte</strong><small>Mesa de Tickets</small></span>
+    </div>
+    <h1 class="mb-2">Demasiados intentos fallidos</h1>
+    <p class="text-muted mb-4">
+        Por seguridad, el inicio de sesión se bloqueó temporalmente tras {{ max_attempts }} intentos incorrectos.
+    </p>
+    <div class="mb-4">
+        <div class="text-muted small fw-semibold mb-2">Podrás reintentar en</div>
+        <span id="lockoutCountdown" class="lockout-timer" data-seconds="{{ window_seconds }}">05:00</span>
+    </div>
+    <a id="retryLoginBtn" href="/cuentas/login/" class="btn btn-primary w-100 disabled" aria-disabled="true">
+        Espera para reintentar
+    </a>
+</main>
+<script>
+    (function () {
+        const timerEl = document.getElementById("lockoutCountdown");
+        const retryBtn = document.getElementById("retryLoginBtn");
+        let remaining = parseInt(timerEl.dataset.seconds || "300", 10);
+
+        function render() {
+            const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+            const secs = String(remaining % 60).padStart(2, "0");
+            timerEl.textContent = mins + ":" + secs;
+            if (remaining <= 0) {
+                retryBtn.classList.remove("disabled");
+                retryBtn.removeAttribute("aria-disabled");
+                retryBtn.textContent = "Volver a iniciar sesión";
+                return;
+            }
+            remaining -= 1;
+            window.setTimeout(render, 1000);
+        }
+
+        render();
+    })();
+</script>
+</body>
+</html>

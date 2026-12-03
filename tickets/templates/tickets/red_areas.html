@@ -7,28 +7,35 @@
   <div>
     <span class="eyebrow">Flujo operativo</span>
     <h1>Red de derivación entre áreas</h1>
-    <p>Una relación marcada con <strong>1</strong> indica derivación permitida entre áreas.</p>
+    <p>Una celda resaltada con <strong>1</strong> indica derivación permitida desde el área fila hacia el área columna.</p>
   </div>
+  <a href="{% url 'ruta_areas' %}" class="btn btn-primary btn-sm">Calcular ruta más corta →</a>
 </section>
+
 <div class="surface-card">
   <div class="card-body table-responsive">
-  <table class="table table-bordered text-center align-middle mb-0">
-    <tr>
-      <th>Desde \ Hacia</th>
-      {% for nombre in nombres %}<th>{{ nombre }}</th>{% endfor %}
-      <th>Salen</th><th>Llegan</th>
-    </tr>
-    {% for fila in filas %}
-    <tr>
-      <th>{{ fila.nombre }}</th>
-      {% for valor in fila.valores %}
-      <td {% if valor %}class="table-primary"{% endif %}>{{ valor }}</td>
-      {% endfor %}
-      <td>{{ fila.salen }}</td>
-      <td>{{ fila.llegan }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+    <table class="table table-bordered text-center align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Desde \ Hacia</th>
+          {% for nombre in nombres %}<th>{{ nombre }}</th>{% endfor %}
+          <th>Salen</th>
+          <th>Llegan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}
+        <tr>
+          <th class="text-start bg-light">{{ fila.nombre }}</th>
+          {% for valor in fila.valores %}
+          <td {% if valor %}class="table-primary fw-bold"{% else %}class="text-muted"{% endif %}>{{ valor }}</td>
+          {% endfor %}
+          <td class="fw-semibold">{{ fila.salen }}</td>
+          <td class="fw-semibold">{{ fila.llegan }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}

@@ -122,3 +122,50 @@ class RutaAreasTest(TestCase):
         mesa.deriva_a.add(redes)
         red = red_de_areas(Area.objects.order_by("nombre"))
         self.assertEqual(ruta_mas_corta(red, "Redes", "Mesa de ayuda"), [])
+
+
+class LoginUXAndViewsTest(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.user = User.objects.create_user("usuario_ui", password="ClaveValida123!")
+
+    def tearDown(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_login_muestra_favicon_y_feedback_dinamico_en_error(self):
+        resp_get = self.client.get("/cuentas/login/")
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertContains(resp_get, "favicon.svg")
+
+        resp_fail = self.client.post(
+            "/cuentas/login/",
+            {"username": "usuario_ui", "password": "incorrecta"},
+        )
+        self.assertEqual(resp_fail.status_code, 200)
+        self.assertContains(resp_fail, "has-error")
+        self.assertContains(resp_fail, "Te quedan 4 de 5 intentos")
+
+    def test_login_bloquea_tras_cinco_intentos_fallidos(self):
+        for _ in range(5):
+            resp = self.client.post(
+                "/cuentas/login/",
+                {"username": "usuario_ui", "password": "mal"},
+            )
+            self.assertEqual(resp.status_code, 200)
+
+        resp_locked = self.client.post(
+            "/cuentas/login/",
+            {"username": "usuario_ui", "password": "mal"},
+        )
+        self.assertEqual(resp_locked.status_code, 429)
+        self.assertContains(resp_locked, "Demasiados intentos fallidos", status_code=429)
+
+    def test_vistas_principales_renderizan_con_favicon_y_navegacion(self):
+        self.client.force_login(self.user)
+        for ruta in ("/", "/tickets/todos/", "/tablero/", "/areas/red/", "/areas/ruta/", "/nuevo/"):
+            resp = self.client.get(ruta)
+            self.assertEqual(resp.status_code, 200, f"Falló la ruta {ruta}")
+            self.assertContains(resp, "favicon.svg")
+            self.assertContains(resp, "/areas/ruta/")

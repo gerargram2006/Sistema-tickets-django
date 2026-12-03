@@ -1,21 +1,26 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titulo %}Sistema de Tickets{% endblock %}</title>
+    <title>{% block titulo %}Sistema de Tickets{% endblock %} · Soporte</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'tickets/img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    {% load static %}
     <link rel="stylesheet" href="{% static 'tickets/css/styles.css' %}">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg app-navbar">
+    {% with url_name=request.resolver_match.url_name %}
+    <nav class="navbar navbar-expand-lg app-navbar sticky-top">
         <div class="container-fluid px-lg-5">
             <a class="navbar-brand app-brand" href="{% url 'lista_tickets' %}">
                 <span class="brand-mark" aria-hidden="true">ST</span>
                 <span>
                     <strong>Soporte</strong>
-                    <small>Sistema de Tickets</small>
+                    <small>Mesa de Tickets</small>
                 </span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNavigation" aria-controls="appNavigation" aria-expanded="false" aria-label="Abrir navegación">
@@ -23,64 +28,70 @@
             </button>
             <div class="collapse navbar-collapse" id="appNavigation">
                 <div class="navbar-nav mx-auto app-nav">
-                    <a class="nav-link" href="{% url 'lista_tickets' %}">Mis tickets</a>
-                    <a class="nav-link" href="{% url 'tickets_todos' %}">Todos</a>
-                    <a class="nav-link" href="{% url 'tablero' %}">Ranking</a>
-                    <a class="nav-link" href="{% url 'red_areas' %}">Áreas</a>
+                    <a class="nav-link {% if url_name == 'lista_tickets' %}active{% endif %}" href="{% url 'lista_tickets' %}">Inicio</a>
+                    <a class="nav-link {% if url_name == 'tickets_todos' %}active{% endif %}" href="{% url 'tickets_todos' %}">Todos</a>
+                    <a class="nav-link {% if url_name == 'tablero' %}active{% endif %}" href="{% url 'tablero' %}">Ranking</a>
+                    <a class="nav-link {% if url_name == 'red_areas' %}active{% endif %}" href="{% url 'red_areas' %}">Áreas</a>
+                    <a class="nav-link {% if url_name == 'ruta_areas' %}active{% endif %}" href="{% url 'ruta_areas' %}">Rutas</a>
                 </div>
-                {% if user.is_authenticated %}
-                    <a href="{% url 'crear_ticket_form' %}" class="btn btn-new-ticket">+ Nuevo ticket</a>
-                    <form method="post" action="{% url 'logout' %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-user" title="Cerrar sesión">{{ user.get_username|slice:":1"|upper }}</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-new-ticket">Iniciar sesión</a>
-                {% endif %}
+                <div class="d-flex align-items-center gap-2 nav-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'crear_ticket_form' %}" class="btn btn-new-ticket">+ Nuevo ticket</a>
+                        <div class="dropdown">
+                            <button class="btn btn-user-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="user-avatar">{{ user.get_username|slice:":1"|upper }}</span>
+                                <span class="user-name d-none d-xl-inline">{{ user.get_username }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end user-dropdown shadow-sm">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-bold text-dark">{{ user.get_username }}</div>
+                                    <small class="text-muted">
+                                        {% if user.is_superuser %}Administrador{% elif user.is_staff %}Staff{% else %}Usuario{% endif %}
+                                    </small>
+                                </li>
+                                {% if user.is_staff %}
+                                <li><a class="dropdown-item" href="/admin/">Panel de administración</a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{% url 'tickets_todos' %}">Ver todos los tickets</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger fw-semibold">Cerrar sesión</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-new-ticket">Iniciar sesión</a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
+    {% endwith %}
 
     <main class="app-main">
         {% block contenido %}{% endblock %}
-
-        <section class="project-progress" aria-labelledby="progreso-semanal">
-            <div class="progress-heading">
-                <div>
-                    <span class="eyebrow">Información del proyecto</span>
-                    <h2 id="progreso-semanal">Avance semana a semana</h2>
-                </div>
-                <span class="project-tag">Estructuras de Datos · Tecsup</span>
-            </div>
-            <div class="timeline">
-                <article class="timeline-item">
-                    <span class="timeline-dot"></span>
-                    <p>Semana 9</p>
-                    <h3>Clasificación</h3>
-                    <span>Árbol de categorías</span>
-                </article>
-                <article class="timeline-item">
-                    <span class="timeline-dot"></span>
-                    <p>Semana 10</p>
-                    <h3>Priorización</h3>
-                    <span>Roles y expresión postfija</span>
-                </article>
-                <article class="timeline-item">
-                    <span class="timeline-dot"></span>
-                    <p>Semana 12</p>
-                    <h3>Atención</h3>
-                    <span>Ranking de agentes</span>
-                </article>
-                <article class="timeline-item">
-                    <span class="timeline-dot"></span>
-                    <p>Semana 15</p>
-                    <h3>Derivación</h3>
-                    <span>Red dirigida entre áreas</span>
-                </article>
-            </div>
-        </section>
     </main>
 
+    <footer class="app-footer">
+        <div class="container-fluid px-lg-5 app-footer-inner">
+            <div class="d-flex align-items-center gap-2">
+                <span class="footer-dot" aria-hidden="true"></span>
+                <strong>Soporte · Sistema de Tickets</strong>
+                <span class="text-muted d-none sm-inline">· Mesa de ayuda y derivación inteligente</span>
+            </div>
+            <div class="footer-links">
+                <a href="{% url 'lista_tickets' %}">Inicio</a>
+                <a href="{% url 'red_areas' %}">Red de áreas</a>
+                <a href="{% url 'ruta_areas' %}">Rutas BFS</a>
+                <a href="{% url 'tablero' %}">Ranking</a>
+            </div>
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

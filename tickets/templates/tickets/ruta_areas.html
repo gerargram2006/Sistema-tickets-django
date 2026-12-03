@@ -3,47 +3,50 @@
 {% block titulo %}Ruta de derivación más corta{% endblock %}
 
 {% block contenido %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-      <h2 class="mb-1">Ruta de derivación más corta</h2>
-      <p class="text-muted mb-0">Calcula el camino con menos derivaciones entre dos áreas usando BFS.</p>
-    </div>
-    <a href="{% url 'red_areas' %}" class="btn btn-outline-secondary btn-sm">Ver matriz de red</a>
+<section class="page-header">
+  <div>
+    <span class="eyebrow">Búsqueda en anchura (BFS)</span>
+    <h1>Ruta de derivación más corta</h1>
+    <p>Calcula el camino con menos derivaciones entre dos áreas de soporte.</p>
   </div>
+  <a href="{% url 'red_areas' %}" class="btn btn-outline-secondary btn-sm">Ver matriz de red</a>
+</section>
 
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <form method="get" class="row g-2 align-items-end">
-        <div class="col-md-5">
-          <label for="desde" class="form-label">Desde</label>
-          <select id="desde" name="desde" class="form-select">
-            {% for area in areas %}
-            <option value="{{ area.nombre }}" {% if area.nombre == desde %}selected{% endif %}>{{ area.nombre }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-5">
-          <label for="hasta" class="form-label">Hasta</label>
-          <select id="hasta" name="hasta" class="form-select">
-            {% for area in areas %}
-            <option value="{{ area.nombre }}" {% if area.nombre == hasta %}selected{% endif %}>{{ area.nombre }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-2">
-          <button type="submit" class="btn btn-primary w-100">Buscar</button>
-        </div>
-      </form>
-    </div>
+<div class="surface-card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="desde" class="form-label fw-semibold small">Desde</label>
+        <select id="desde" name="desde" class="form-select">
+          {% for area in areas %}
+          <option value="{{ area.nombre }}" {% if area.nombre == desde %}selected{% endif %}>{{ area.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label for="hasta" class="form-label fw-semibold small">Hasta</label>
+        <select id="hasta" name="hasta" class="form-select">
+          {% for area in areas %}
+          <option value="{{ area.nombre }}" {% if area.nombre == hasta %}selected{% endif %}>{{ area.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+      </div>
+    </form>
   </div>
-
-  {% if ruta %}
-  <div class="alert alert-success">
-    <strong>{{ ruta|join:" → " }}</strong> ({{ ruta|length|add:"-1" }} derivaciones)
-  </div>
-  {% elif ruta is not None %}
-  <div class="alert alert-warning">No hay ruta de {{ desde }} a {{ hasta }}.</div>
-  {% endif %}
 </div>
+
+{% if ruta %}
+<div class="alert alert-success border-0 shadow-sm rounded-4 p-4">
+  <div class="small text-uppercase fw-bold mb-1">Ruta óptima encontrada</div>
+  <div class="fs-5 fw-bold">{{ ruta|join:" → " }}</div>
+  <div class="small mt-1">{{ ruta|length|add:"-1" }} derivaciones</div>
+</div>
+{% elif ruta is not None %}
+<div class="alert alert-warning border-0 shadow-sm rounded-4 p-4">
+  <strong>Sin conexión directa o indirecta:</strong> No hay ruta de {{ desde }} a {{ hasta }}.
+</div>
+{% endif %}
 {% endblock %}

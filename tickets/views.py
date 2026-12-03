@@ -36,18 +36,29 @@ def lista_tickets(request):
     es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
 
     if es_agente:
-        tickets = Ticket.objects.all().select_related("categoria", "creado_por").order_by("-creado")
+        base_tickets = Ticket.objects.all().select_related("categoria", "creado_por", "area").order_by("-creado")
     else:
-        tickets = Ticket.objects.filter(creado_por=request.user).select_related("categoria").order_by("-creado")
+        base_tickets = Ticket.objects.filter(creado_por=request.user).select_related("categoria", "area").order_by("-creado")
 
+    resumen = {
+        "total": base_tickets.count(),
+        "abiertos": base_tickets.filter(estado="abierto").count(),
+        "en_progreso": base_tickets.filter(estado="en_progreso").count(),
+        "completados": base_tickets.filter(estado="completado").count(),
+    }
+
+    tickets = base_tickets
     estado_filtro = request.GET.get("estado")
     if estado_filtro in dict(Ticket.ESTADOS):
         tickets = tickets.filter(estado=estado_filtro)
+    else:
+        estado_filtro = ""
 
     return render(request, "tickets/lista.html", {
         "tickets": tickets,
         "es_agente": es_agente,
-        "estado_actual": estado_filtro if estado_filtro else "",
+        "estado_actual": estado_filtro,
+        "resumen": resumen,
     })
 
 @login_required
