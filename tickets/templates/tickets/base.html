@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'tickets/css/styles.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'tickets/css/styles.css' %}?v=4">
 </head>
 <body>
     {% with url_name=request.resolver_match.url_name %}
@@ -33,6 +33,13 @@
                     <a class="nav-link {% if url_name == 'tablero' %}active{% endif %}" href="{% url 'tablero' %}">Ranking</a>
                     <a class="nav-link {% if url_name == 'red_areas' %}active{% endif %}" href="{% url 'red_areas' %}">Áreas</a>
                     <a class="nav-link {% if url_name == 'ruta_areas' %}active{% endif %}" href="{% url 'ruta_areas' %}">Rutas</a>
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categorías</a>
+                        <div class="dropdown-menu categories-dropdown p-3">
+                            <div class="eyebrow mb-2">Árbol de categorías</div>
+                            {% include "tickets/_menu_categorias.html" %}
+                        </div>
+                    </div>
                 </div>
                 <div class="d-flex align-items-center gap-2 nav-actions">
                     {% if user.is_authenticated %}

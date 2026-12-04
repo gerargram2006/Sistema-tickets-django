@@ -83,6 +83,9 @@ class ColaUrgentesTest(TestCase):
         prioridades = [t["prioridad"] for t in primeros(cola, 10)]
         self.assertEqual(prioridades, sorted(prioridades, reverse=True))
 
+    def test_cola_vacia(self):
+        self.assertEqual(primeros(MinHeap(), 3), [])
+
 
 class UrgentesAPITest(TestCase):
     def test_sin_sesion_da_403(self):

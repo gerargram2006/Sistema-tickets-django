@@ -91,6 +91,38 @@ h1, h2, h3, .app-brand strong, .kpi-value {
     font-weight: 700;
 }
 
+/* Árbol de categorías en navbar (Semana 9) */
+.categories-dropdown {
+    min-width: 260px;
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+}
+.categories-dropdown .menu-categorias ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+.categories-dropdown .menu-categorias > ul > li {
+    padding: 5px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+}
+.categories-dropdown .menu-categorias ul ul {
+    margin-top: 4px;
+    padding-left: 14px;
+    border-left: 2px solid var(--line);
+}
+.categories-dropdown .menu-categorias ul ul li {
+    padding: 3px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
 .btn-new-ticket {
     padding: 9px 16px;
     border: 0;

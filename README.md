@@ -26,6 +26,26 @@ Abre http://127.0.0.1:8000/ para iniciar sesión. Panel administrativo: http://1
 
 Crea los usuarios desde `/admin/` y agrégalos a los grupos `Cliente` o `Agente`. Se recomienda al menos un usuario por grupo. También asigna `peso=3` a la categoría crítica `Hardware`.
 
+## Preguntas Semana 8
+
+### a) ¿Qué equivale, en su lista doble, a `has_previous()` y a `has_next()` del `Paginator`?
+
+`hay_anterior()` equivale a `has_previous()`, y `hay_siguiente()` equivale a `has_next()`: ambos indican si existe un nodo (o página) hacia ese lado antes de intentar moverse.
+
+### b) Si llega un comentario nuevo mientras el agente lee el comentario 3, ¿qué método de su lista doble usarían para agregarlo al final sin perder la posición actual?
+
+`agregar_al_final()`. Ese método solo enlaza el nodo nuevo después del último nodo existente y nunca modifica `self._actual`, así que el agente sigue leyendo el comentario 3.
+
+## Preguntas Semana 9
+
+### a) ¿Qué recorrido del laboratorio sigue el template tag recursivo y por qué?
+
+Sigue un recorrido en **preorden**: primero muestra el dato del nodo actual (`{{ nodo.nombre }}`) y luego recorre recursivamente cada uno de sus hijos.
+
+### b) ¿Qué pasaría con el menú si una categoría tuviera como padre a una de sus propias subcategorías?
+
+Se generaría una referencia circular (ciclo) y, al renderizar el menú, la recursión no tendría fin hasta que Python/Django lance un `RecursionError`.
+
 ## Preguntas Semana 10
 
 ### a) ¿Qué son hojas y qué son nodos internos en la expresión de permisos?
@@ -35,6 +55,46 @@ Hojas: `Q(estado="abierto")`, `Q(impacto__gte=4)` y `Q(categoria__peso__gte=3)`.
 ### b) ¿Por qué la postfija facilita el cálculo y evita depender de precedencia o paréntesis?
 
 La postfija no necesita paréntesis ni precedencia, el árbol se construye con una sola pasada usando una pila, y la fórmula es texto fácil de cambiar sin tocar el código.
+
+## Preguntas Semana 11
+
+### a) ¿Por qué su índice quedó con una altura igual a la cantidad de tickets cuando no los mezclaron?
+
+Porque los tickets salen de la base de datos ordenados de forma ascendente por `id`. Al insertarlos en ese orden en un BST, cada nodo nuevo es mayor que el anterior y se coloca siempre a la derecha, degenerando el árbol en una fila cuya altura es igual al número de tickets.
+
+### b) En la salida de `explain()`, ¿qué significa `SCAN` y qué significa `SEARCH USING INDEX`?
+
+`SCAN` significa que la base de datos recorre toda la tabla fila por fila (búsqueda lineal) porque la columna no tiene índice. `SEARCH USING INDEX` significa que usa el índice (árbol B) para descartar ramas y encontrar el registro en pocos pasos.
+
+## Preguntas Semana 12
+
+### a) ¿Por qué con `medio = 0` falló la prueba de la altura?
+
+Porque al elegir siempre el primer elemento como raíz en una lista ordenada, el subárbol izquierdo queda vacío y todos los elementos se colocan a la derecha, generando un árbol degenerado de altura 100 que supera el límite de 7 niveles.
+
+### b) ¿Para qué sirve tener pruebas unitarias si el programa ya funciona hoy?
+
+Sirven para detectar automáticamente regresiones si un cambio futuro rompe algo que ya funcionaba, verificando el comportamiento esperado en segundos sin depender solo de pruebas manuales.
+
+## Preguntas Semana 13
+
+### a) ¿Por qué guardan `-prioridad`, y no `prioridad`, en un min-heap?
+
+Porque un min-heap siempre deja en la raíz el valor más pequeño; al guardar la prioridad en negativo, la prioridad más alta pasa a ser el número menor y sube a la raíz.
+
+### b) ¿Qué diferencia hay entre la página de lista de tickets y la API de urgentes?
+
+La página devuelve HTML para que una persona la lea en el navegador; la API devuelve datos en JSON para que otro programa los consuma, entregando los tickets en el orden en que los extrae el heap.
+
+## Preguntas Semana 14
+
+### a) ¿Dónde se ordena el ranking con `heap_sort` y dónde con `order_by`: en Python o en la base de datos?
+
+Con `heap_sort` se ordena en Python (en memoria del programa con nuestro algoritmo); con `order_by` se ordena directamente en la base de datos antes de devolver las filas.
+
+### b) ¿Por qué en `order_by` se agrega `"-username"` como segundo criterio?
+
+Para que desempate igual que `heap_sort`: ante igual cantidad de tickets resueltos, Python compara la tupla por `username` dejando primero al mayor alfabéticamente, y `"-username"` replica exactamente ese criterio en SQL.
 
 ## Cómo ejecutar el proyecto
 
