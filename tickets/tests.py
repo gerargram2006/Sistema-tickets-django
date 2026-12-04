@@ -1,5 +1,13 @@
+from datetime import timedelta
+
+from django.contrib.auth.models import Group
+from django.core.management import call_command
+from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase
-from .models import Area
+from django.utils import timezone
+
+from .forms import TicketForm
+from .models import Area, Articulo, Categoria, Ticket
 from .estructuras.red import red_de_areas, ruta_mas_corta
 from .estructuras.arbol_bst import (
     construir_balanceado,
@@ -225,3 +233,113 @@ class SecurityHardeningTest(TestCase):
         self.assertEqual(resp.status_code, 403)
         ticket.refresh_from_db()
         self.assertIsNone(ticket.resuelto_por)
+
+class ValidacionesFormularioTest(TestCase):
+    def test_titulo_corto_se_rechaza(self):
+        form = TicketForm({
+            "titulo": "Hola",
+            "descripcion": "Descripción suficientemente larga para el ticket.",
+            "impacto": "3",
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("titulo", form.errors)
+
+    def test_descripcion_corta_se_rechaza(self):
+        form = TicketForm({
+            "titulo": "Error al iniciar sesión",
+            "descripcion": "corto",
+            "impacto": "3",
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("descripcion", form.errors)
+
+    def test_limpia_espacios_del_titulo_y_descripcion(self):
+        form = TicketForm({
+            "titulo": "  Error de acceso  ",
+            "descripcion": "  No puedo ingresar al portal con mi usuario.  ",
+            "impacto": "3",
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["titulo"], "Error de acceso")
+        self.assertEqual(
+            form.cleaned_data["descripcion"],
+            "No puedo ingresar al portal con mi usuario.",
+        )
+
+
+class IntegracionEstructurasTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("usuario_estructuras", password="ClaveSegura123!")
+        self.client.force_login(self.user)
+
+    def test_lista_muestra_cola_de_prioridad(self):
+        categoria = Categoria.objects.create(nombre="Red crítica", peso=5)
+        Ticket.objects.create(
+            titulo="Caída total de la red",
+            descripcion="La sede principal no tiene conectividad.",
+            impacto=5,
+            categoria=categoria,
+            creado=timezone.now() - timedelta(days=3),
+            creado_por=self.user,
+        )
+        respuesta = self.client.get("/")
+        self.assertContains(respuesta, "Atención prioritaria")
+        self.assertContains(respuesta, "Caída total de la red")
+
+    def test_busqueda_de_articulos_usa_comparaciones(self):
+        Articulo.objects.create(
+            titulo="Estados de un ticket explicados",
+            contenido="Abierto, en progreso y completado.",
+        )
+        respuesta = self.client.get("/articulos/", {"q": "Estados de un ticket explicados"})
+        self.assertContains(respuesta, "Abierto, en progreso y completado.")
+        self.assertContains(respuesta, "comparaciones")
+
+    def test_ruta_rechaza_areas_fuera_de_la_red(self):
+        Area.objects.create(nombre="Mesa de ayuda")
+        respuesta = self.client.get(
+            "/areas/ruta/", {"desde": "Área inexistente", "hasta": "Otra área"}
+        )
+        self.assertContains(respuesta, "Selecciona áreas válidas")
+
+    def test_detalle_oculta_edicion_de_ticket_completado(self):
+        ticket = Ticket.objects.create(
+            titulo="Ticket finalizado",
+            descripcion="La solicitud ya fue atendida por completo.",
+            estado="completado",
+            creado_por=self.user,
+        )
+        respuesta = self.client.get(f"/{ticket.id}/")
+        self.assertNotContains(respuesta, "Editar ticket")
+        self.assertContains(respuesta, "Ticket completado")
+
+
+class RestriccionesModeloTest(TestCase):
+    def test_estado_invalido_no_se_guarda(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Ticket.objects.create(
+                    titulo="Estado inválido",
+                    descripcion="Este ticket usa un estado fuera del catálogo.",
+                    estado="Resuelto",
+                )
+
+    def test_impacto_fuera_de_rango_no_se_guarda(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Ticket.objects.create(
+                    titulo="Impacto inválido",
+                    descripcion="Este ticket usa un impacto fuera del rango permitido.",
+                    impacto=9,
+                )
+
+
+class DatosDemoCommandTest(TestCase):
+    def test_comando_es_idempotente(self):
+        from io import StringIO
+
+        call_command("datos_demo", stdout=StringIO())
+        call_command("datos_demo", stdout=StringIO())
+        self.assertTrue(Group.objects.filter(name="Cliente").exists())
+        self.assertTrue(Area.objects.filter(nombre="Mesa de ayuda").exists())
+        self.assertGreaterEqual(Articulo.objects.count(), 5)
