@@ -34,6 +34,10 @@ if not SECRET_KEY:
         raise ImproperlyConfigured(
             "Define DJANGO_SECRET_KEY cuando DJANGO_DEBUG=False."
         )
+elif not DEBUG and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-")):
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY debe tener al menos 50 caracteres y no usar el prefijo django-insecure-."
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -98,6 +102,9 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            'timeout': 20,
+        },
     }
 }
 
@@ -124,9 +131,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'es'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Lima'
 
 USE_I18N = True
 
@@ -162,25 +169,68 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
-# Cookies seguras y redirección a HTTPS solo fuera de desarrollo.
+CLIENT_IP_HEADER = os.environ.get("DJANGO_CLIENT_IP_HEADER", "REMOTE_ADDR")
+
+# Django REST Framework: solo SessionAuthentication (evita bypass por BasicAuth),
+# sin BrowsableAPIRenderer en producción y con throttling activo.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "DEFAULT_RENDERER_CLASSES": (
+        [
+            "rest_framework.renderers.JSONRenderer",
+            "rest_framework.renderers.BrowsableAPIRenderer",
+        ]
+        if DEBUG
+        else ["rest_framework.renderers.JSONRenderer"]
+    ),
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "20/minute",
+        "user": "60/minute",
+    },
+}
+
+# Cookies seguras, proxy HTTPS y HSTS solo fuera de desarrollo.
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    USE_X_FORWARDED_HOST = False
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = os.environ.get(
         "DJANGO_SECURE_SSL_REDIRECT", "True"
     ).lower() in ("1", "true", "yes")
     SECURE_HSTS_SECONDS = int(
-        os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000")
+        os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "3600")
     )
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get(
+        "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "False"
+    ).lower() in ("1", "true", "yes")
+    SECURE_HSTS_PRELOAD = os.environ.get(
+        "DJANGO_SECURE_HSTS_PRELOAD", "False"
+    ).lower() in ("1", "true", "yes")
 
 # Registro de eventos de seguridad (CSRF, autenticación, peticiones sospechosas).
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "[%(asctime)s] %(levelname)s %(name)s: %(message)s",
+        },
+    },
     "handlers": {
-        "console": {"class": "logging.StreamHandler"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
     },
     "loggers": {
         "django.security": {
@@ -193,6 +243,11 @@ LOGGING = {
             "level": "WARNING",
             "propagate": False,
         },
+        "tickets": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
     },
 }
 
@@ -200,8 +255,33 @@ LOGGING = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if DEBUG:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
+else:
+    _email_host = os.environ.get("DJANGO_EMAIL_HOST", "").strip()
+    if _email_host:
+        MAILERS = {
+            "default": {
+                "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+                "OPTIONS": {
+                    "host": _email_host,
+                    "port": int(os.environ.get("DJANGO_EMAIL_PORT", "587")),
+                    "username": os.environ.get("DJANGO_EMAIL_HOST_USER", ""),
+                    "password": os.environ.get("DJANGO_EMAIL_HOST_PASSWORD", ""),
+                    "use_tls": os.environ.get("DJANGO_EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes"),
+                },
+            },
+        }
+        DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "soporte@example.com")
+    else:
+        # Sin SMTP configurado en producción: password_reset fue retirado de urls.py.
+        MAILERS = {
+            "default": {
+                "BACKEND": "django.core.mail.backends.console.EmailBackend",
+            },
+        }
+        SILENCED_SYSTEM_CHECKS = ["mail.E001"]

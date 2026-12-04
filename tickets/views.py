@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
+from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView
 from .models import Ticket, Articulo, Area
@@ -95,7 +96,7 @@ def crear_ticket_form(request):
             ticket = form.save(commit=False)
             ticket.creado_por = request.user
             ticket.save()
-            if ticket.estado == "completado" and ticket.resuelto_por is None:
+            if es_agente and ticket.estado == "completado" and ticket.resuelto_por is None:
                 ticket.resuelto_por = request.user
                 ticket.save(update_fields=["resuelto_por"])
             return redirect("lista_tickets")
@@ -111,11 +112,13 @@ def editar_ticket_form(request, ticket_id):
         ticket = get_object_or_404(Ticket, id=ticket_id)
     else:
         ticket = get_object_or_404(Ticket, id=ticket_id, creado_por=request.user)
+        if ticket.estado == "completado":
+            return HttpResponseForbidden("No puedes editar un ticket que ya fue completado.")
     if request.method == "POST":
         form = TicketForm(request.POST, instance=ticket, es_agente=es_agente)
         if form.is_valid():
             ticket = form.save()
-            if ticket.estado == "completado" and ticket.resuelto_por is None:
+            if es_agente and ticket.estado == "completado" and ticket.resuelto_por is None:
                 ticket.resuelto_por = request.user
                 ticket.save(update_fields=["resuelto_por"])
             return redirect("detalle_ticket", ticket_id=ticket.id)

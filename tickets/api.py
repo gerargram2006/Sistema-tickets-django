@@ -17,7 +17,11 @@ class UrgentesAPI(APIView):
             n = 5
 
         es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
-        abiertos = Ticket.objects.filter(estado__iexact="abierto").select_related("categoria")
+        abiertos = (
+            Ticket.objects.filter(estado="abierto")
+            .select_related("categoria")
+            .only("id", "titulo", "impacto", "creado", "categoria__peso")
+        )
         if not es_agente:
             abiertos = abiertos.filter(creado_por=request.user)
 

@@ -15,12 +15,16 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import path, include
 from tickets.api import UrgentesAPI
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("cuentas/", include("django.contrib.auth.urls")),
+    path("cuentas/login/", auth_views.LoginView.as_view(), name="login"),
+    path("cuentas/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("cuentas/password_change/", auth_views.PasswordChangeView.as_view(), name="password_change"),
+    path("cuentas/password_change/done/", auth_views.PasswordChangeDoneView.as_view(), name="password_change_done"),
     path("", include("tickets.urls")),
     path("api/tickets/urgentes/", UrgentesAPI.as_view(), name="api_urgentes"),
 ]

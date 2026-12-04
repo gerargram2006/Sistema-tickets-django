@@ -169,3 +169,56 @@ class LoginUXAndViewsTest(TestCase):
             self.assertEqual(resp.status_code, 200, f"Falló la ruta {ruta}")
             self.assertContains(resp, "favicon.svg")
             self.assertContains(resp, "/areas/ruta/")
+
+
+class SecurityHardeningTest(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.cliente = User.objects.create_user("cliente_sec", password="ClaveSegura123!")
+
+    def tearDown(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_api_rechaza_basic_auth(self):
+        import base64
+        cred = base64.b64encode(b"cliente_sec:ClaveSegura123!").decode()
+        resp = self.client.get(
+            "/api/tickets/urgentes/",
+            HTTP_AUTHORIZATION=f"Basic {cred}",
+        )
+        self.assertEqual(resp.status_code, 403)
+
+    def test_password_reset_no_expuesto(self):
+        resp = self.client.get("/cuentas/password_reset/")
+        self.assertEqual(resp.status_code, 404)
+
+    def test_admin_login_protegido_con_rate_limit_y_retry_after(self):
+        for _ in range(5):
+            resp = self.client.post(
+                "/admin/login/",
+                {"username": "cliente_sec", "password": "mal"},
+            )
+            self.assertEqual(resp.status_code, 200)
+
+        resp_locked = self.client.post(
+            "/admin/login/",
+            {"username": "cliente_sec", "password": "mal"},
+        )
+        self.assertEqual(resp_locked.status_code, 429)
+        self.assertIn("Retry-After", resp_locked)
+
+    def test_cliente_no_puede_editar_ticket_completado(self):
+        from .models import Ticket
+        ticket = Ticket.objects.create(
+            titulo="Ticket cerrado",
+            descripcion="Ya atendido",
+            estado="completado",
+            creado_por=self.cliente,
+        )
+        self.client.force_login(self.cliente)
+        resp = self.client.get(f"/{ticket.id}/editar/")
+        self.assertEqual(resp.status_code, 403)
+        ticket.refresh_from_db()
+        self.assertIsNone(ticket.resuelto_por)
