@@ -43,8 +43,22 @@ class TicketForm(forms.ModelForm):
             existing = widget.attrs.get("class", "")
             widget.attrs["class"] = f"{existing} {css_class}".strip()
 
+    def clean_titulo(self):
+        titulo = (self.cleaned_data.get("titulo") or "").strip()
+        if len(titulo) < 5:
+            raise forms.ValidationError("El título debe tener al menos 5 caracteres.")
+        return titulo
+
+    def clean_descripcion(self):
+        descripcion = (self.cleaned_data.get("descripcion") or "").strip()
+        if len(descripcion) < 10:
+            raise forms.ValidationError("La descripción debe tener al menos 10 caracteres.")
+        return descripcion
+
     def clean_impacto(self):
-        impacto = self.cleaned_data.get("impacto") or 1
+        impacto = self.cleaned_data.get("impacto")
+        if impacto is None:
+            return 1
         if impacto < 1 or impacto > 5:
             raise forms.ValidationError("El impacto debe estar entre 1 y 5.")
         return impacto
