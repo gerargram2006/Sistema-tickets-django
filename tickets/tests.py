@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase
@@ -441,3 +442,67 @@ class ComentariosTest(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, "al menos 3 caracteres")
         self.assertFalse(Comentario.objects.filter(ticket=self.ticket).exists())
+
+
+class ReaperturaTicketTest(TestCase):
+    def setUp(self):
+        grupo = Group.objects.create(name="Agente")
+        self.agente = User.objects.create_user("agente_reapertura", password="ClaveSegura123!")
+        self.agente.groups.add(grupo)
+        self.cliente = User.objects.create_user("cliente_reapertura", password="ClaveSegura123!")
+
+    def test_reapertura_limpia_resuelto_por(self):
+        ticket = Ticket.objects.create(
+            titulo="Ticket completado",
+            descripcion="Ticket que se reabrirá para verificar la limpieza.",
+            estado="completado",
+            creado_por=self.cliente,
+            resuelto_por=self.agente,
+            agente_asignado=self.agente,
+        )
+        self.client.force_login(self.agente)
+        respuesta = self.client.post(f"/{ticket.id}/editar/", {
+            "titulo": ticket.titulo,
+            "descripcion": ticket.descripcion,
+            "impacto": "2",
+            "estado": "abierto",
+            "agente_asignado": self.agente.id,
+            "categoria": "",
+            "area": "",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        ticket.refresh_from_db()
+        self.assertIsNone(ticket.resuelto_por)
+        self.assertEqual(ticket.agente_asignado, self.agente)
+
+
+class CategoriaJerarquiaTest(TestCase):
+    def test_no_permite_padre_que_genera_ciclo(self):
+        padre = Categoria.objects.create(nombre="Padre")
+        hijo = Categoria.objects.create(nombre="Hijo", padre=padre)
+        padre.padre = hijo
+        with self.assertRaises(ValidationError) as contexto:
+            padre.full_clean()
+        self.assertIn("padre", contexto.exception.message_dict)
+
+    def test_no_permite_ser_su_propio_padre(self):
+        categoria = Categoria.objects.create(nombre="Autociclo")
+        categoria.padre = categoria
+        with self.assertRaises(ValidationError) as contexto:
+            categoria.full_clean()
+        self.assertIn("padre", contexto.exception.message_dict)
+
+
+class SecurityHeadersTest(TestCase):
+    def test_csp_y_permissions_policy_en_login(self):
+        respuesta = self.client.get("/cuentas/login/")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn("frame-ancestors 'none'", respuesta["Content-Security-Policy"])
+        self.assertIn("geolocation=()", respuesta["Permissions-Policy"])
+
+    def test_sri_de_bootstrap_en_pagina_autenticada(self):
+        user = User.objects.create_user("usuario_sri", password="ClaveSegura123!")
+        self.client.force_login(user)
+        respuesta = self.client.get("/")
+        self.assertContains(respuesta, 'bootstrap.min.css" rel="stylesheet" integrity="sha384-')
+        self.assertContains(respuesta, 'bootstrap.bundle.min.js" integrity="sha384-')

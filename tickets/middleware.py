@@ -101,3 +101,43 @@ class LoginRateLimitMiddleware:
         if header == "HTTP_X_FORWARDED_FOR" and "," in raw_value:
             return raw_value.split(",")[0].strip() or "desconocida"
         return raw_value.strip() or "desconocida"
+
+
+class SecurityHeadersMiddleware:
+    """Agrega Content-Security-Policy y Permissions-Policy a las respuestas.
+
+    La política permite los CDN usados por las plantillas y los scripts
+    inline existentes. Si esos scripts se mueven a archivos propios, se
+    puede endurecer quitando ``'unsafe-inline'``.
+    """
+
+    DEFAULT_CSP = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none';"
+    )
+    DEFAULT_PERMISSIONS_POLICY = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.csp = getattr(settings, "CONTENT_SECURITY_POLICY", self.DEFAULT_CSP)
+        self.permissions_policy = getattr(
+            settings, "PERMISSIONS_POLICY", self.DEFAULT_PERMISSIONS_POLICY
+        )
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if "Content-Security-Policy" not in response:
+            response["Content-Security-Policy"] = self.csp
+        if "Permissions-Policy" not in response:
+            response["Permissions-Policy"] = self.permissions_policy
+        return response

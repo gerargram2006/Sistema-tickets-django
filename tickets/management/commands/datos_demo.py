@@ -47,8 +47,8 @@ ARTICULOS = [
     ),
     (
         "Recuperación de acceso a la cuenta",
-        "Confirma tu usuario y correo registrado. Si no recuerdas la contraseña, solicita el "
-        "restablecimiento desde el inicio de sesión o contacta a la mesa de ayuda.",
+        "Confirma tu usuario y correo registrado. Si no recuerdas la contraseña, contacta a "
+        "la mesa de ayuda para que restablezcan tu acceso.",
     ),
     (
         "Mantenimiento preventivo de equipos",

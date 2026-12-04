@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -34,6 +35,26 @@ class Categoria(models.Model):
 
     def __str__(self):
         return self.nombre
+
+    def clean(self):
+        super().clean()
+        if self.padre_id is None:
+            return
+        if self.pk and self.padre_id == self.pk:
+            raise ValidationError(
+                {"padre": "Una categoría no puede ser su propio padre."}
+            )
+        actual = self.padre
+        visitados = set()
+        while actual is not None:
+            if self.pk and actual.pk == self.pk:
+                raise ValidationError(
+                    {"padre": "La jerarquía de categorías no puede tener ciclos."}
+                )
+            if actual.pk in visitados:
+                break
+            visitados.add(actual.pk)
+            actual = actual.padre
 
 class Area(models.Model):
     nombre = models.CharField(max_length=50, unique=True)

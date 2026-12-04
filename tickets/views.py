@@ -15,15 +15,18 @@ from .estructuras.cola_prioridad import cola_urgentes, primeros
 
 
 def _completar_ticket(ticket, user):
-    if ticket.estado != "completado":
-        return
     cambios = []
-    if ticket.resuelto_por_id is None:
-        ticket.resuelto_por = user
+    if ticket.estado == "completado":
+        if ticket.resuelto_por_id is None:
+            ticket.resuelto_por = user
+            cambios.append("resuelto_por")
+        if ticket.agente_asignado_id is None:
+            ticket.agente_asignado = user
+            cambios.append("agente_asignado")
+    elif ticket.resuelto_por_id is not None:
+        # Un ticket reabierto deja de tener responsable de resolución.
+        ticket.resuelto_por = None
         cambios.append("resuelto_por")
-    if ticket.agente_asignado_id is None:
-        ticket.agente_asignado = user
-        cambios.append("agente_asignado")
     if cambios:
         ticket.save(update_fields=cambios)
 
@@ -165,12 +168,9 @@ def crear_ticket_form(request):
         if form.is_valid():
             ticket = form.save(commit=False)
             ticket.creado_por = request.user
-            if es_agente and ticket.estado == "completado":
-                if ticket.resuelto_por_id is None:
-                    ticket.resuelto_por = request.user
-                if ticket.agente_asignado_id is None:
-                    ticket.agente_asignado = request.user
             ticket.save()
+            if es_agente:
+                _completar_ticket(ticket, request.user)
             return redirect("lista_tickets")
     else:
         form = TicketForm(es_agente=es_agente)

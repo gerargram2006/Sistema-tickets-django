@@ -138,9 +138,11 @@ Los usuarios se crean desde el panel de administración (`/admin/`) o con `pytho
 | `DJANGO_ALLOWED_HOSTS` | Hosts permitidos, separados por coma | `127.0.0.1,localhost` |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Orígenes de confianza para CSRF | vacío |
 | `DJANGO_SECURE_SSL_REDIRECT` | Forzar HTTPS en producción | `True` |
-| `DJANGO_SECURE_HSTS_SECONDS` | Duración de HSTS en segundos | `31536000` |
+| `DJANGO_SECURE_HSTS_SECONDS` | Duración de HSTS en segundos | `3600` |
 
 En producción define al menos `DJANGO_SECRET_KEY` y `DJANGO_DEBUG=False`; de lo contrario Django no arrancará.
+
+Todas las respuestas incluyen `Content-Security-Policy` y `Permissions-Policy` (ver `tickets/middleware.py`), y Bootstrap se carga desde CDN con `integrity` (SRI).
 
 ## Red de derivación entre áreas
 
@@ -177,7 +179,7 @@ Guarda un par `(área de origen, área de destino)` usando sus claves primarias 
 
 ## Sistema publicado
 
-Enlace: https://usuario.pythonanywhere.com
+Enlace: https://TU_USUARIO.pythonanywhere.com
 
 ```mermaid
 graph LR
