@@ -208,6 +208,24 @@ class HistorialEstadoInline(admin.TabularInline):
     ordering = ("-fecha",)
 
 
+class AsignacionListFilter(admin.SimpleListFilter):
+    title = "asignación"
+    parameter_name = "asignacion"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("sin_asignar", "Sin asignar"),
+            ("mios", "Asignados a mí"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "sin_asignar":
+            return queryset.filter(agente_asignado__isnull=True)
+        if self.value() == "mios":
+            return queryset.filter(agente_asignado=request.user)
+        return queryset
+
+
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
     list_display = (
@@ -226,6 +244,7 @@ class TicketAdmin(admin.ModelAdmin):
     list_display_links = ("id", "titulo")
     list_filter = (
         "estado",
+        AsignacionListFilter,
         "impacto",
         "categoria",
         "area",
@@ -346,3 +365,24 @@ class ComentarioAdmin(admin.ModelAdmin):
     date_hierarchy = "fecha"
     ordering = ("-fecha",)
     list_per_page = 30
+
+
+@admin.register(HistorialEstado)
+class HistorialEstadoAdmin(admin.ModelAdmin):
+    list_display = ("ticket", "estado_anterior", "estado_nuevo", "usuario", "fecha")
+    list_filter = ("estado_nuevo", "fecha")
+    search_fields = ("ticket__titulo", "usuario__username")
+    list_select_related = ("ticket", "usuario")
+    readonly_fields = ("ticket", "estado_anterior", "estado_nuevo", "usuario", "fecha")
+    date_hierarchy = "fecha"
+    ordering = ("-fecha",)
+    list_per_page = 50
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

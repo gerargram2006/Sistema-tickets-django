@@ -172,6 +172,9 @@ CSRF_TRUSTED_ORIGINS = [
 
 CLIENT_IP_HEADER = os.environ.get("DJANGO_CLIENT_IP_HEADER", "REMOTE_ADDR")
 
+_raw_admin_url = os.environ.get("DJANGO_ADMIN_URL", "admin/").strip().lstrip("/") or "admin/"
+ADMIN_URL = _raw_admin_url if _raw_admin_url.endswith("/") else f"{_raw_admin_url}/"
+
 # Django REST Framework: solo SessionAuthentication (evita bypass por BasicAuth),
 # sin BrowsableAPIRenderer en producción y con throttling activo.
 REST_FRAMEWORK = {

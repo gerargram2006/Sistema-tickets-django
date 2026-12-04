@@ -25,9 +25,11 @@ class LoginRateLimitMiddleware:
 
     def __init__(self, get_response):
         self.get_response = get_response
+        admin_url = getattr(settings, "ADMIN_URL", "admin/").lstrip("/")
+        self.protected_login_paths = ("/cuentas/login/", f"/{admin_url}login/")
 
     def __call__(self, request):
-        if request.path not in self.PROTECTED_LOGIN_PATHS:
+        if request.path not in self.protected_login_paths:
             return self.get_response(request)
 
         ip = self._client_ip(request)

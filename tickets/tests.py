@@ -766,3 +766,46 @@ class MejorasPrioridad1y2Tests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Cambiar contraseña")
 
+
+class AdminPanelMejorasTests(TestCase):
+    def setUp(self):
+        self.admin_user = User.objects.create_superuser("admin_panel", "admin@example.com", "ClaveSegura123!")
+        self.cliente = User.objects.create_user("cliente_panel", password="ClaveSegura123!")
+        self.sin_asignar = Ticket.objects.create(
+            titulo="Ticket sin agente",
+            descripcion="Descripción de ticket sin agente asignado.",
+            creado_por=self.cliente,
+        )
+        self.asignado_a_mi = Ticket.objects.create(
+            titulo="Ticket asignado al admin",
+            descripcion="Descripción de ticket asignado al admin.",
+            creado_por=self.cliente,
+            agente_asignado=self.admin_user,
+        )
+
+    def test_admin_filtro_asignacion(self):
+        self.client.force_login(self.admin_user)
+        resp_sin = self.client.get("/admin/tickets/ticket/", {"asignacion": "sin_asignar"})
+        self.assertEqual(resp_sin.status_code, 200)
+        self.assertContains(resp_sin, "Ticket sin agente")
+        self.assertNotContains(resp_sin, "Ticket asignado al admin")
+
+        resp_mios = self.client.get("/admin/tickets/ticket/", {"asignacion": "mios"})
+        self.assertEqual(resp_mios.status_code, 200)
+        self.assertContains(resp_mios, "Ticket asignado al admin")
+        self.assertNotContains(resp_mios, "Ticket sin agente")
+
+    def test_historial_estado_admin_es_solo_lectura(self):
+        self.client.force_login(self.admin_user)
+        resp_list = self.client.get("/admin/tickets/historialestado/")
+        self.assertEqual(resp_list.status_code, 200)
+        resp_add = self.client.get("/admin/tickets/historialestado/add/")
+        self.assertEqual(resp_add.status_code, 403)
+
+    def test_admin_index_tiene_boton_fifo(self):
+        self.client.force_login(self.admin_user)
+        resp = self.client.get("/admin/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Tomar siguiente (FIFO)")
+
+

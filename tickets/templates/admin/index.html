@@ -22,6 +22,10 @@
     </div>
     <div class="adm-quick-actions">
         <a href="{% url 'admin:tickets_ticket_add' %}" class="adm-qa-btn adm-qa-primary">+ Nuevo ticket</a>
+        <form method="post" action="{% url 'tomar_siguiente_ticket' %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="adm-qa-btn" style="cursor: pointer;">Tomar siguiente (FIFO)</button>
+        </form>
         <a href="{% url 'admin:tickets_area_add' %}" class="adm-qa-btn">+ Área</a>
         <a href="{% url 'admin:tickets_categoria_add' %}" class="adm-qa-btn">+ Categoría</a>
         <a href="{% url 'admin:auth_user_add' %}" class="adm-qa-btn">+ Usuario</a>
