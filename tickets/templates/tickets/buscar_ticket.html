@@ -1,0 +1,61 @@
+{% extends "tickets/base.html" %}
+
+{% block titulo %}Buscar ticket por ID{% endblock %}
+
+{% block contenido %}
+<section class="page-header">
+    <div>
+        <span class="eyebrow">Índice BST balanceado</span>
+        <h1>Buscar ticket por ID</h1>
+        <p>
+            La búsqueda usa un árbol binario de búsqueda construido con
+            {% if es_agente %}todos los tickets{% else %}tus tickets{% endif %}.
+        </p>
+    </div>
+    <a href="{% url 'tickets_todos' %}" class="btn btn-outline-secondary btn-sm">Ver todos</a>
+</section>
+
+<div class="surface-card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label for="id" class="form-label fw-semibold small">ID del ticket</label>
+                <input id="id" name="id" type="number" min="1" class="form-control"
+                       value="{{ consulta }}" placeholder="Ej. 12">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Buscar en el BST</button>
+            </div>
+        </form>
+        <p class="text-muted small mb-0 mt-3">
+            {{ total }} ticket(s) indexados · altura del árbol: {{ altura_arbol }}
+        </p>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-warning border-0 shadow-sm rounded-4">{{ error }}</div>
+{% endif %}
+
+{% if consulta and not error %}
+    {% if ticket %}
+    <div class="surface-card mb-4">
+        <div class="card-body">
+            <span class="eyebrow">Encontrado</span>
+            <h2 class="h4 fw-bold">#{{ ticket.id }} · {{ ticket.titulo }}</h2>
+            <p class="text-muted small mb-3">
+                {{ comparaciones }} comparaciones realizadas por el BST.
+            </p>
+            <a href="{% url 'detalle_ticket' ticket.id %}" class="btn btn-primary btn-sm">Ver detalle</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4">
+        <strong>No existe un ticket con ID {{ consulta }}</strong>
+        <div class="mt-2 small">
+            El BST revisó {{ comparaciones }} nodo(s) antes de descartarlo.
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

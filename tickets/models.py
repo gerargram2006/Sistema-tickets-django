@@ -161,6 +161,32 @@ class Comentario(models.Model):
         return f"Comentario de {self.autor} en [{self.ticket_id}]"
 
 
+class HistorialEstado(models.Model):
+    ticket = models.ForeignKey(
+        Ticket, on_delete=models.CASCADE, related_name="historial_estados"
+    )
+    estado_anterior = models.CharField(
+        max_length=20, choices=Ticket.ESTADOS, blank=True
+    )
+    estado_nuevo = models.CharField(max_length=20, choices=Ticket.ESTADOS)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="cambios_estado",
+    )
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"[{self.ticket_id}] {self.estado_anterior or 'inicio'} -> {self.estado_nuevo}"
+
+    class Meta:
+        ordering = ("-fecha",)
+        verbose_name = "cambio de estado"
+        verbose_name_plural = "historial de estados"
+
+
 class CodigoPrueba(models.Model):
     sin_indice = models.IntegerField()
     con_indice = models.IntegerField(db_index=True)

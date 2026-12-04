@@ -1,13 +1,18 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect, reverse
+from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 from .models import Ticket, Articulo, Area, Categoria
 from .forms import ComentarioForm, TicketForm
 from .historial import HistorialComentarios
 from django.contrib.auth.models import User
+from .estructura import Pila
+from .servicios import asignar_siguiente_ticket_fifo, registrar_cambio_estado
+from .estructuras.arbol_bst import altura, construir_indice_balanceado, contar_pasos
 from .estructuras.arbol_categorias import construir_arbol, buscar_nodo, nombres_subarbol
 from .estructuras.ranking import ranking_agentes
 from .estructuras.red import red_de_areas, ruta_mas_corta
@@ -73,6 +78,58 @@ def articulos(request):
 
 
 @login_required
+def buscar_ticket_bst(request):
+    es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
+    base = (
+        Ticket.objects.all()
+        if es_agente
+        else Ticket.objects.filter(creado_por=request.user)
+    )
+    consulta = request.GET.get("id", "").strip()
+    tickets = list(base.only("id", "titulo"))
+    raiz = construir_indice_balanceado(tickets)
+    altura_arbol = altura(raiz)
+    ticket = None
+    comparaciones = 0
+    error = ""
+
+    if consulta:
+        try:
+            codigo = int(consulta)
+        except ValueError:
+            error = "Ingresa un ID numérico válido."
+        else:
+            comparaciones = contar_pasos(raiz, codigo)
+            ticket = base.filter(id=codigo).first()
+
+    return render(request, "tickets/buscar_ticket.html", {
+        "consulta": consulta,
+        "ticket": ticket,
+        "comparaciones": comparaciones,
+        "altura_arbol": altura_arbol,
+        "total": len(tickets),
+        "error": error,
+        "es_agente": es_agente,
+    })
+
+
+@login_required
+@require_POST
+def tomar_siguiente_ticket(request):
+    es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
+    if not es_agente:
+        return HttpResponseForbidden("Solo los agentes pueden tomar tickets de la cola.")
+
+    ticket = asignar_siguiente_ticket_fifo(request.user)
+    if ticket is None:
+        messages.info(request, "No hay tickets abiertos sin asignar en la cola.")
+        return redirect("lista_tickets")
+
+    messages.success(request, f"Tomaste el ticket #{ticket.id}: {ticket.titulo}")
+    return redirect("detalle_ticket", ticket_id=ticket.id)
+
+
+@login_required
 def lista_tickets(request):
     es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
 
@@ -107,6 +164,9 @@ def lista_tickets(request):
 
     abiertos = base_tickets.filter(estado="abierto")
     urgentes = primeros(cola_urgentes(abiertos), 5)
+    pendientes_sin_asignar = base_tickets.filter(
+        estado="abierto", agente_asignado__isnull=True
+    ).count()
 
     return render(request, "tickets/lista.html", {
         "tickets": tickets,
@@ -115,6 +175,7 @@ def lista_tickets(request):
         "categoria_actual": categoria_actual,
         "resumen": resumen,
         "urgentes": urgentes,
+        "pendientes_sin_asignar": pendientes_sin_asignar,
     })
 
 @login_required
@@ -150,6 +211,10 @@ def detalle_ticket(request, ticket_id):
     for _ in range(pos):
         historial.siguiente()
 
+    historial_estados = list(
+        ticket.historial_estados.select_related("usuario").order_by("-fecha")
+    )
+
     return render(request, "tickets/detalle.html", {
         "ticket": ticket,
         "comentario_actual": historial.actual(),
@@ -158,7 +223,37 @@ def detalle_ticket(request, ticket_id):
         "pos": pos,
         "puede_editar": puede_editar,
         "comentario_form": comentario_form,
+        "historial_estados": historial_estados,
+        "puede_deshacer": es_agente and bool(historial_estados),
     })
+
+
+@login_required
+@require_POST
+def deshacer_ultimo_estado(request, ticket_id):
+    es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
+    if not es_agente:
+        return HttpResponseForbidden("Solo los agentes pueden deshacer cambios de estado.")
+
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+    pila = Pila()
+    for cambio in ticket.historial_estados.order_by("fecha"):
+        pila.push(cambio)
+
+    ultimo = pila.cima()
+    if ultimo is None:
+        messages.info(request, "Este ticket no tiene cambios de estado para deshacer.")
+        return redirect("detalle_ticket", ticket_id=ticket.id)
+
+    ticket.estado = ultimo.estado_anterior or "abierto"
+    ticket.save(update_fields=["estado"])
+    _completar_ticket(ticket, request.user)
+    ultimo.delete()
+    messages.success(
+        request,
+        f"Se deshizo el último cambio; el ticket volvió a «{ticket.get_estado_display()}».",
+    )
+    return redirect("detalle_ticket", ticket_id=ticket.id)
 
 @login_required
 def crear_ticket_form(request):
@@ -171,6 +266,7 @@ def crear_ticket_form(request):
             ticket.save()
             if es_agente:
                 _completar_ticket(ticket, request.user)
+            registrar_cambio_estado(ticket, None, request.user)
             return redirect("lista_tickets")
     else:
         form = TicketForm(es_agente=es_agente)
@@ -187,11 +283,13 @@ def editar_ticket_form(request, ticket_id):
         if ticket.estado == "completado":
             return HttpResponseForbidden("No puedes editar un ticket que ya fue completado.")
     if request.method == "POST":
+        estado_anterior = ticket.estado
         form = TicketForm(request.POST, instance=ticket, es_agente=es_agente)
         if form.is_valid():
             ticket = form.save()
             if es_agente:
                 _completar_ticket(ticket, request.user)
+            registrar_cambio_estado(ticket, estado_anterior, request.user)
             return redirect("detalle_ticket", ticket_id=ticket.id)
     else:
         form = TicketForm(instance=ticket, es_agente=es_agente)

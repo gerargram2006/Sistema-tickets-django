@@ -564,3 +564,129 @@ class AdminPanelTest(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta["Content-Type"], "text/csv")
         self.assertIn("Ticket CSV", respuesta.content.decode())
+
+
+class BusquedaBSTTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("usuario_bst", password="ClaveSegura123!")
+        self.otro = User.objects.create_user("otro_bst", password="ClaveSegura123!")
+        self.ticket = Ticket.objects.create(
+            titulo="Ticket BST propio",
+            descripcion="Ticket propio para probar la búsqueda en el BST.",
+            creado_por=self.user,
+        )
+        self.ajeno = Ticket.objects.create(
+            titulo="Ticket BST ajeno",
+            descripcion="Ticket de otro usuario que no debe mostrarse.",
+            creado_por=self.otro,
+        )
+
+    def test_busqueda_bst_encuentra_ticket_propio(self):
+        self.client.force_login(self.user)
+        respuesta = self.client.get("/tickets/buscar/", {"id": self.ticket.id})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Ticket BST propio")
+        self.assertContains(respuesta, "comparaciones realizadas por el BST")
+
+    def test_busqueda_bst_no_expone_tickets_ajenos(self):
+        self.client.force_login(self.user)
+        respuesta = self.client.get("/tickets/buscar/", {"id": self.ajeno.id})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "No existe un ticket con ID")
+        self.assertNotContains(respuesta, "Ticket BST ajeno")
+
+
+class HistorialEstadoTest(TestCase):
+    def setUp(self):
+        grupo = Group.objects.create(name="Agente")
+        self.agente = User.objects.create_user(
+            "agente_historial", password="ClaveSegura123!"
+        )
+        self.agente.groups.add(grupo)
+        self.cliente = User.objects.create_user(
+            "cliente_historial", password="ClaveSegura123!"
+        )
+
+    def test_crear_y_editar_registran_historial(self):
+        self.client.force_login(self.cliente)
+        self.client.post("/nuevo/", {
+            "titulo": "Ticket con historial",
+            "descripcion": "Ticket para probar el historial de estados.",
+            "impacto": "2",
+            "categoria": "",
+        })
+        ticket = Ticket.objects.get(titulo="Ticket con historial")
+        self.assertEqual(ticket.historial_estados.count(), 1)
+        self.assertEqual(ticket.historial_estados.first().estado_nuevo, "abierto")
+
+        self.client.force_login(self.agente)
+        self.client.post(f"/{ticket.id}/editar/", {
+            "titulo": ticket.titulo,
+            "descripcion": ticket.descripcion,
+            "impacto": "2",
+            "estado": "completado",
+            "agente_asignado": "",
+            "categoria": "",
+            "area": "",
+        })
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.estado, "completado")
+        self.assertEqual(ticket.historial_estados.count(), 2)
+
+    def test_deshacer_ultimo_estado(self):
+        ticket = Ticket.objects.create(
+            titulo="Ticket para deshacer",
+            descripcion="Ticket que cambiará de estado y luego se deshará.",
+            creado_por=self.cliente,
+        )
+        self.client.force_login(self.agente)
+        self.client.post(f"/{ticket.id}/editar/", {
+            "titulo": ticket.titulo,
+            "descripcion": ticket.descripcion,
+            "impacto": "2",
+            "estado": "en_progreso",
+            "agente_asignado": "",
+            "categoria": "",
+            "area": "",
+        })
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.estado, "en_progreso")
+        self.assertEqual(ticket.historial_estados.count(), 1)
+
+        respuesta = self.client.post(f"/{ticket.id}/deshacer-estado/")
+        self.assertEqual(respuesta.status_code, 302)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.estado, "abierto")
+        self.assertEqual(ticket.historial_estados.count(), 0)
+
+
+class ColaFIFOTest(TestCase):
+    def setUp(self):
+        grupo = Group.objects.create(name="Agente")
+        self.agente = User.objects.create_user("agente_fifo", password="ClaveSegura123!")
+        self.agente.groups.add(grupo)
+        self.cliente = User.objects.create_user("cliente_fifo", password="ClaveSegura123!")
+
+    def test_toma_el_ticket_mas_antiguo(self):
+        antiguo = Ticket.objects.create(
+            titulo="Ticket antiguo",
+            descripcion="Ticket que debe salir primero de la cola FIFO.",
+            creado_por=self.cliente,
+            creado=timezone.now() - timedelta(days=2),
+        )
+        nuevo = Ticket.objects.create(
+            titulo="Ticket nuevo",
+            descripcion="Ticket que debe quedar en la cola para después.",
+            creado_por=self.cliente,
+            creado=timezone.now(),
+        )
+        self.client.force_login(self.agente)
+        respuesta = self.client.post("/tickets/siguiente/")
+        self.assertEqual(respuesta.status_code, 302)
+
+        antiguo.refresh_from_db()
+        nuevo.refresh_from_db()
+        self.assertEqual(antiguo.agente_asignado, self.agente)
+        self.assertEqual(antiguo.estado, "en_progreso")
+        self.assertIsNone(nuevo.agente_asignado)
+        self.assertEqual(antiguo.historial_estados.count(), 1)

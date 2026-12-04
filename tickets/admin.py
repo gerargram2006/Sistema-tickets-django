@@ -6,7 +6,8 @@ from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import Area, Articulo, Categoria, Comentario, Ticket, Usuario
+from .models import Area, Articulo, Categoria, Comentario, HistorialEstado, Ticket, Usuario
+from .servicios import asignar_siguiente_ticket_fifo, registrar_cambio_estado
 
 
 admin.site.site_header = "Soporte · Panel de Administración"
@@ -18,7 +19,14 @@ admin.site.empty_value_display = "—"
 
 @admin.action(description="Marcar como en progreso")
 def marcar_en_progreso(modeladmin, request, queryset):
-    actualizados = queryset.update(estado="en_progreso", resuelto_por=None)
+    actualizados = 0
+    for ticket in queryset:
+        estado_anterior = ticket.estado
+        ticket.estado = "en_progreso"
+        ticket.resuelto_por = None
+        ticket.save(update_fields=["estado", "resuelto_por"])
+        registrar_cambio_estado(ticket, estado_anterior, request.user)
+        actualizados += 1
     modeladmin.message_user(
         request,
         f"{actualizados} ticket(s) marcados como en progreso.",
@@ -30,12 +38,14 @@ def marcar_en_progreso(modeladmin, request, queryset):
 def marcar_completado(modeladmin, request, queryset):
     actualizados = 0
     for ticket in queryset:
+        estado_anterior = ticket.estado
         ticket.estado = "completado"
         if ticket.resuelto_por_id is None:
             ticket.resuelto_por = request.user
         if ticket.agente_asignado_id is None:
             ticket.agente_asignado = request.user
         ticket.save(update_fields=["estado", "resuelto_por", "agente_asignado"])
+        registrar_cambio_estado(ticket, estado_anterior, request.user)
         actualizados += 1
     modeladmin.message_user(
         request,
@@ -46,10 +56,34 @@ def marcar_completado(modeladmin, request, queryset):
 
 @admin.action(description="Reabrir tickets seleccionados")
 def reabrir_tickets(modeladmin, request, queryset):
-    actualizados = queryset.update(estado="abierto", resuelto_por=None)
+    actualizados = 0
+    for ticket in queryset:
+        estado_anterior = ticket.estado
+        ticket.estado = "abierto"
+        ticket.resuelto_por = None
+        ticket.save(update_fields=["estado", "resuelto_por"])
+        registrar_cambio_estado(ticket, estado_anterior, request.user)
+        actualizados += 1
     modeladmin.message_user(
         request,
         f"{actualizados} ticket(s) reabiertos.",
+        messages.SUCCESS,
+    )
+
+
+@admin.action(description="Asignarme el siguiente ticket abierto (FIFO)")
+def asignarme_siguiente_fifo(modeladmin, request, queryset):
+    ticket = asignar_siguiente_ticket_fifo(request.user)
+    if ticket is None:
+        modeladmin.message_user(
+            request,
+            "No hay tickets abiertos sin asignar en la cola.",
+            messages.INFO,
+        )
+        return
+    modeladmin.message_user(
+        request,
+        f"Tomaste el ticket #{ticket.id}: {ticket.titulo}",
         messages.SUCCESS,
     )
 
@@ -157,6 +191,15 @@ class ComentarioInline(admin.TabularInline):
     ordering = ("fecha",)
 
 
+class HistorialEstadoInline(admin.TabularInline):
+    model = HistorialEstado
+    extra = 0
+    fields = ("estado_anterior", "estado_nuevo", "usuario", "fecha")
+    readonly_fields = ("estado_anterior", "estado_nuevo", "usuario", "fecha")
+    can_delete = False
+    ordering = ("-fecha",)
+
+
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
     list_display = (
@@ -213,17 +256,29 @@ class TicketAdmin(admin.ModelAdmin):
         ("Asignación", {"fields": ("creado_por", "agente_asignado", "resuelto_por")}),
         ("Metadatos", {"fields": ("creado",), "classes": ("collapse",)}),
     )
-    inlines = (ComentarioInline,)
+    inlines = (ComentarioInline, HistorialEstadoInline)
     actions = (
         marcar_en_progreso,
         marcar_completado,
         reabrir_tickets,
         asignarme_tickets,
+        asignarme_siguiente_fifo,
         exportar_csv,
     )
     save_on_top = True
     list_per_page = 25
     ordering = ("-creado",)
+
+    def save_model(self, request, obj, form, change):
+        estado_anterior = None
+        if change:
+            estado_anterior = (
+                Ticket.objects.filter(pk=obj.pk)
+                .values_list("estado", flat=True)
+                .first()
+            )
+        super().save_model(request, obj, form, change)
+        registrar_cambio_estado(obj, estado_anterior, request.user)
 
     @admin.display(description="Estado", ordering="estado")
     def estado_badge(self, obj):

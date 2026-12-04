@@ -17,6 +17,16 @@
             {% endif %}
         </p>
     </div>
+    {% if es_agente %}
+    <form method="post" action="{% url 'tomar_siguiente_ticket' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm"
+                title="{{ pendientes_sin_asignar }} ticket(s) abiertos sin asignar"
+                {% if not pendientes_sin_asignar %}disabled{% endif %}>
+            Tomar siguiente ticket (FIFO)
+        </button>
+    </form>
+    {% endif %}
 </section>
 
 {% if resumen %}

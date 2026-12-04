@@ -7,9 +7,12 @@
     <div>
         <span class="eyebrow">Inventario general</span>
         <h1>Todos los tickets</h1>
-        <p>Listado completo paginado de {{ page_obj.paginator.per_page }} en {{ page_obj.paginator.per_page }}.</p>
+        <p>Listado completo paginado: {{ page_obj.paginator.per_page }} tickets por página.</p>
     </div>
-    <a href="{% url 'lista_tickets' %}" class="btn btn-outline-secondary btn-sm">← Volver al inicio</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'buscar_ticket_bst' %}" class="btn btn-outline-secondary btn-sm">Buscar por ID (BST)</a>
+        <a href="{% url 'lista_tickets' %}" class="btn btn-outline-secondary btn-sm">← Volver al inicio</a>
+    </div>
 </section>
 
 <div class="surface-card mb-4">

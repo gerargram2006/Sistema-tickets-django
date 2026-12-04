@@ -14,6 +14,11 @@ class Pila:
             return None
         return self._elementos.pop()
 
+    def cima(self):
+        if self.is_empty():
+            return None
+        return self._elementos[-1]
+
 
 class Cola:
     """Clase Cola propia sin librerías externas (Política FIFO)."""

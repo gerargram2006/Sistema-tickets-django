@@ -87,6 +87,40 @@
         </div>
     </div>
 
+    <div class="surface-card mt-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="card-title fw-bold mb-0">Historial de estados</h5>
+                {% if puede_deshacer %}
+                <form method="post" action="{% url 'deshacer_ultimo_estado' ticket.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Deshacer último cambio</button>
+                </form>
+                {% endif %}
+            </div>
+            {% if historial_estados %}
+            <ul class="list-unstyled mb-0">
+                {% for cambio in historial_estados %}
+                <li class="d-flex flex-wrap gap-2 py-2 border-bottom">
+                    <span class="text-muted small">{{ cambio.fecha }}</span>
+                    <span>
+                        {% if cambio.estado_anterior %}
+                            <strong>{{ cambio.get_estado_anterior_display }}</strong> →
+                        {% else %}
+                            Creado como
+                        {% endif %}
+                        <strong>{{ cambio.get_estado_nuevo_display }}</strong>
+                        {% if cambio.usuario %} · {{ cambio.usuario.username }}{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted mb-0">Sin cambios de estado registrados.</p>
+            {% endif %}
+        </div>
+    </div>
+
     {% if puede_editar %}
     <div class="surface-card mt-4">
         <div class="card-body">
