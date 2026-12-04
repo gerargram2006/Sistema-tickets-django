@@ -526,6 +526,16 @@ class AdminPanelTest(TestCase):
             respuesta = self.client.get(ruta)
             self.assertEqual(respuesta.status_code, 200, f"Falló {ruta}")
 
+    def test_changelist_con_ticket_sin_agente(self):
+        Ticket.objects.create(
+            titulo="Ticket sin agente",
+            descripcion="Ticket sin agente para validar el listado del admin.",
+            estado="abierto",
+        )
+        respuesta = self.client.get("/admin/tickets/ticket/")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Sin asignar")
+
     def test_accion_marcar_completado(self):
         ticket = Ticket.objects.create(
             titulo="Acción admin",

@@ -250,7 +250,10 @@ class TicketAdmin(admin.ModelAdmin):
     def agente_display(self, obj):
         if obj.agente_asignado_id:
             return obj.agente_asignado
-        return format_html('<span class="adm-status-sin-asignar">Sin asignar</span>')
+        return format_html(
+            '<span class="adm-status-sin-asignar">{}</span>',
+            "Sin asignar",
+        )
 
 
 @admin.register(Usuario)
