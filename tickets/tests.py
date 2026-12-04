@@ -506,3 +506,51 @@ class SecurityHeadersTest(TestCase):
         respuesta = self.client.get("/")
         self.assertContains(respuesta, 'bootstrap.min.css" rel="stylesheet" integrity="sha384-')
         self.assertContains(respuesta, 'bootstrap.bundle.min.js" integrity="sha384-')
+
+
+class AdminPanelTest(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            "admin_panel", "admin@example.com", "ClaveSegura123!"
+        )
+        self.client.force_login(self.admin)
+
+    def test_dashboard_y_changelists_cargan(self):
+        for ruta in (
+            "/admin/",
+            "/admin/tickets/ticket/",
+            "/admin/tickets/categoria/",
+            "/admin/tickets/area/",
+            "/admin/tickets/comentario/",
+        ):
+            respuesta = self.client.get(ruta)
+            self.assertEqual(respuesta.status_code, 200, f"Falló {ruta}")
+
+    def test_accion_marcar_completado(self):
+        ticket = Ticket.objects.create(
+            titulo="Acción admin",
+            descripcion="Ticket para probar acciones masivas del admin.",
+            estado="abierto",
+        )
+        respuesta = self.client.post("/admin/tickets/ticket/", {
+            "action": "marcar_completado",
+            "_selected_action": [ticket.id],
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.estado, "completado")
+        self.assertEqual(ticket.resuelto_por, self.admin)
+
+    def test_accion_exportar_csv(self):
+        ticket = Ticket.objects.create(
+            titulo="Ticket CSV",
+            descripcion="Ticket para exportar desde el admin a CSV.",
+            estado="abierto",
+        )
+        respuesta = self.client.post("/admin/tickets/ticket/", {
+            "action": "exportar_csv",
+            "_selected_action": [ticket.id],
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta["Content-Type"], "text/csv")
+        self.assertIn("Ticket CSV", respuesta.content.decode())

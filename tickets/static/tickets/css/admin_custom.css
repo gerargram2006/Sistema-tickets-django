@@ -676,3 +676,28 @@ body, #content, #nav-sidebar, .module, #changelist, #changelist-filter {
     .adm-kpi-grid { grid-template-columns: 1fr; }
     #header, div.breadcrumbs, #content { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Badges de estado en el listado de tickets */
+.adm-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.adm-status-abierto { color: #8a5a00; background: #fff3d6; }
+.adm-status-en-progreso { color: #1d4ed8; background: #e0edff; }
+.adm-status-completado { color: #15803d; background: #dcfce7; }
+.adm-status-sin-asignar { color: var(--body-quiet-color); font-style: italic; }
+
+html[data-theme="dark"] .adm-status-abierto { color: #fbbf24; background: #3a2c0a; }
+html[data-theme="dark"] .adm-status-en-progreso { color: #93c5fd; background: #172554; }
+html[data-theme="dark"] .adm-status-completado { color: #86efac; background: #052e16; }
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] .adm-status-abierto { color: #fbbf24; background: #3a2c0a; }
+    html[data-theme="auto"] .adm-status-en-progreso { color: #93c5fd; background: #172554; }
+    html[data-theme="auto"] .adm-status-completado { color: #86efac; background: #052e16; }
+}

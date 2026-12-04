@@ -21,16 +21,16 @@
         <p>Administra tickets, usuarios, áreas de derivación y categorías desde un solo lugar.</p>
     </div>
     <div class="adm-quick-actions">
-        <a href="/admin/tickets/ticket/add/" class="adm-qa-btn adm-qa-primary">+ Nuevo ticket</a>
-        <a href="/admin/tickets/area/add/" class="adm-qa-btn">+ Área</a>
-        <a href="/admin/tickets/categoria/add/" class="adm-qa-btn">+ Categoría</a>
-        <a href="/admin/auth/user/add/" class="adm-qa-btn">+ Usuario</a>
-        <a href="/" class="adm-qa-btn adm-qa-ghost">Ir al portal ↗</a>
+        <a href="{% url 'admin:tickets_ticket_add' %}" class="adm-qa-btn adm-qa-primary">+ Nuevo ticket</a>
+        <a href="{% url 'admin:tickets_area_add' %}" class="adm-qa-btn">+ Área</a>
+        <a href="{% url 'admin:tickets_categoria_add' %}" class="adm-qa-btn">+ Categoría</a>
+        <a href="{% url 'admin:auth_user_add' %}" class="adm-qa-btn">+ Usuario</a>
+        <a href="{% url 'lista_tickets' %}" class="adm-qa-btn adm-qa-ghost">Ir al portal ↗</a>
     </div>
 </section>
 
 <section class="adm-kpi-grid" aria-label="Métricas del sistema">
-    <a href="/admin/tickets/ticket/" class="adm-kpi-card">
+    <a href="{% url 'admin:tickets_ticket_changelist' %}" class="adm-kpi-card">
         <div class="adm-kpi-top">
             <span class="adm-kpi-label">Total tickets</span>
             <span class="adm-kpi-dot dot-navy"></span>
@@ -38,7 +38,7 @@
         <strong class="adm-kpi-num">{{ stats.tickets_total }}</strong>
         <span class="adm-kpi-sub">Ver inventario completo →</span>
     </a>
-    <a href="/admin/tickets/ticket/?estado__exact=abierto" class="adm-kpi-card">
+    <a href="{% url 'admin:tickets_ticket_changelist' %}?estado__exact=abierto" class="adm-kpi-card">
         <div class="adm-kpi-top">
             <span class="adm-kpi-label">Abiertos</span>
             <span class="adm-kpi-dot dot-amber"></span>
@@ -46,7 +46,7 @@
         <strong class="adm-kpi-num num-amber">{{ stats.tickets_abiertos }}</strong>
         <span class="adm-kpi-sub">Pendientes de atención →</span>
     </a>
-    <a href="/admin/tickets/ticket/?estado__exact=en_progreso" class="adm-kpi-card">
+    <a href="{% url 'admin:tickets_ticket_changelist' %}?estado__exact=en_progreso" class="adm-kpi-card">
         <div class="adm-kpi-top">
             <span class="adm-kpi-label">En progreso</span>
             <span class="adm-kpi-dot dot-blue"></span>
@@ -54,7 +54,7 @@
         <strong class="adm-kpi-num num-blue">{{ stats.tickets_progreso }}</strong>
         <span class="adm-kpi-sub">En revisión técnica →</span>
     </a>
-    <a href="/admin/tickets/ticket/?estado__exact=completado" class="adm-kpi-card">
+    <a href="{% url 'admin:tickets_ticket_changelist' %}?estado__exact=completado" class="adm-kpi-card">
         <div class="adm-kpi-top">
             <span class="adm-kpi-label">Completados</span>
             <span class="adm-kpi-dot dot-green"></span>
@@ -65,10 +65,10 @@
 </section>
 
 <section class="adm-mini-strip" aria-label="Catálogos del sistema">
-    <a href="/admin/auth/user/" class="adm-mini-pill"><strong>{{ stats.usuarios }}</strong> Usuarios</a>
-    <a href="/admin/tickets/area/" class="adm-mini-pill"><strong>{{ stats.areas }}</strong> Áreas</a>
-    <a href="/admin/tickets/categoria/" class="adm-mini-pill"><strong>{{ stats.categorias }}</strong> Categorías</a>
-    <a href="/admin/tickets/articulo/" class="adm-mini-pill"><strong>{{ stats.articulos }}</strong> Artículos</a>
+    <a href="{% url 'admin:auth_user_changelist' %}" class="adm-mini-pill"><strong>{{ stats.usuarios }}</strong> Usuarios</a>
+    <a href="{% url 'admin:tickets_area_changelist' %}" class="adm-mini-pill"><strong>{{ stats.areas }}</strong> Áreas</a>
+    <a href="{% url 'admin:tickets_categoria_changelist' %}" class="adm-mini-pill"><strong>{{ stats.categorias }}</strong> Categorías</a>
+    <a href="{% url 'admin:tickets_articulo_changelist' %}" class="adm-mini-pill"><strong>{{ stats.articulos }}</strong> Artículos</a>
     <div class="adm-model-search">
         <input type="search" id="admModelFilter" placeholder="Filtrar módulos (ej. Tickets, Áreas, Usuarios)...">
     </div>

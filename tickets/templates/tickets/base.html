@@ -57,7 +57,7 @@
                                     </span>
                                 </li>
                                 {% if user.is_staff %}
-                                <li><a class="dropdown-item" href="/admin/">Panel de administración</a></li>
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}">Panel de administración</a></li>
                                 {% endif %}
                                 <li><a class="dropdown-item" href="{% url 'tickets_todos' %}">Inventario de tickets</a></li>
                                 <li><hr class="dropdown-divider my-1"></li>
