@@ -1,5 +1,8 @@
 from django import forms
-from .models import Ticket, Usuario, Area
+from django.contrib.auth.models import User
+from django.db.models import Q
+
+from .models import Area, Comentario, Ticket
 
 
 class TicketForm(forms.ModelForm):
@@ -20,7 +23,11 @@ class TicketForm(forms.ModelForm):
         self.fields["impacto"].widget.attrs.update({"min": 1, "max": 5})
         self.fields["estado"].required = False
         self.fields["estado"].initial = "abierto"
-        self.fields["agente_asignado"].queryset = Usuario.objects.order_by("nombre")
+        self.fields["agente_asignado"].queryset = (
+            User.objects.filter(Q(groups__name="Agente") | Q(is_superuser=True))
+            .distinct()
+            .order_by("username")
+        )
         self.fields["agente_asignado"].empty_label = "Sin asignar"
         self.fields["area"].queryset = Area.objects.order_by("nombre")
         self.fields["area"].required = False

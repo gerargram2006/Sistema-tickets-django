@@ -11,7 +11,16 @@ class CategoriaAdmin(admin.ModelAdmin):
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ("titulo", "estado", "impacto", "categoria", "creado_por", "creado")
+    list_display = (
+        "titulo",
+        "estado",
+        "impacto",
+        "categoria",
+        "creado_por",
+        "agente_asignado",
+        "resuelto_por",
+        "creado",
+    )
     list_filter = ("estado", "impacto", "categoria")
 
 admin.site.register(Usuario)

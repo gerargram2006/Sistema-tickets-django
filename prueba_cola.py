@@ -4,8 +4,9 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
+from django.contrib.auth.models import User
+
 from tickets.cola import crear_ticket, asignar_siguiente_ticket, deshacer_ultimo_cambio
-from tickets.models import Usuario
 
 if __name__ == "__main__":
     datos = [
@@ -26,9 +27,13 @@ if __name__ == "__main__":
     print("\n--- CREANDO 4 AGENTES ---")
     agentes = []
     for nombre in ["Ana", "Luis", "Carlos", "Marta"]:
-        agente, _ = Usuario.objects.get_or_create(
-            email=f"{nombre.lower()}@soporte.com", defaults={"nombre": nombre}
+        agente, creado = User.objects.get_or_create(
+            username=nombre.lower(),
+            defaults={"email": f"{nombre.lower()}@soporte.com", "first_name": nombre},
         )
+        if creado:
+            agente.set_unusable_password()
+            agente.save(update_fields=["password"])
         agentes.append(agente)
         print(f"Agente -> {agente}")
 

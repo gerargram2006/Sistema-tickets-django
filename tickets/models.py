@@ -70,7 +70,11 @@ class Ticket(models.Model):
         related_name="tickets",
     )
     agente_asignado = models.ForeignKey(
-        Usuario, null=True, blank=True, on_delete=models.SET_NULL
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="tickets_asignados",
     )
     categoria = models.ForeignKey(
         Categoria, null=True, blank=True, on_delete=models.SET_NULL

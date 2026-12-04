@@ -2,15 +2,30 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.http import HttpResponseForbidden
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, get_object_or_404, redirect, reverse
 from django.views.generic import ListView
 from .models import Ticket, Articulo, Area
-from .forms import TicketForm
+from .forms import ComentarioForm, TicketForm
 from .historial import HistorialComentarios
 from django.contrib.auth.models import User
 from .estructuras.ranking import ranking_agentes
 from .estructuras.red import red_de_areas, ruta_mas_corta
 from .estructuras.cola_prioridad import cola_urgentes, primeros
+
+
+def _completar_ticket(ticket, user):
+    if ticket.estado != "completado":
+        return
+    cambios = []
+    if ticket.resuelto_por_id is None:
+        ticket.resuelto_por = user
+        cambios.append("resuelto_por")
+    if ticket.agente_asignado_id is None:
+        ticket.agente_asignado = user
+        cambios.append("agente_asignado")
+    if cambios:
+        ticket.save(update_fields=cambios)
+
 
 def buscar_articulo(titulo_buscado):
     # Se obtienen todos los artículos y se ordenan alfabéticamente
@@ -121,10 +136,12 @@ def crear_ticket_form(request):
         if form.is_valid():
             ticket = form.save(commit=False)
             ticket.creado_por = request.user
+            if es_agente and ticket.estado == "completado":
+                if ticket.resuelto_por_id is None:
+                    ticket.resuelto_por = request.user
+                if ticket.agente_asignado_id is None:
+                    ticket.agente_asignado = request.user
             ticket.save()
-            if es_agente and ticket.estado == "completado" and ticket.resuelto_por is None:
-                ticket.resuelto_por = request.user
-                ticket.save(update_fields=["resuelto_por"])
             return redirect("lista_tickets")
     else:
         form = TicketForm(es_agente=es_agente)
@@ -144,9 +161,8 @@ def editar_ticket_form(request, ticket_id):
         form = TicketForm(request.POST, instance=ticket, es_agente=es_agente)
         if form.is_valid():
             ticket = form.save()
-            if es_agente and ticket.estado == "completado" and ticket.resuelto_por is None:
-                ticket.resuelto_por = request.user
-                ticket.save(update_fields=["resuelto_por"])
+            if es_agente:
+                _completar_ticket(ticket, request.user)
             return redirect("detalle_ticket", ticket_id=ticket.id)
     else:
         form = TicketForm(instance=ticket, es_agente=es_agente)
