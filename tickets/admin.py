@@ -98,6 +98,14 @@ def asignarme_tickets(modeladmin, request, queryset):
     )
 
 
+def _sanitizar_celda_csv(valor):
+    """Previene CSV/Formula Injection prefijando apóstrofo si inicia con carácter peligroso."""
+    texto = str(valor)
+    if texto.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return f"'{texto}"
+    return texto
+
+
 @admin.action(description="Exportar seleccionados a CSV")
 def exportar_csv(modeladmin, request, queryset):
     response = HttpResponse(content_type="text/csv")
@@ -122,15 +130,15 @@ def exportar_csv(modeladmin, request, queryset):
     for ticket in tickets:
         writer.writerow([
             ticket.id,
-            ticket.titulo,
-            ticket.get_estado_display(),
+            _sanitizar_celda_csv(ticket.titulo),
+            _sanitizar_celda_csv(ticket.get_estado_display()),
             ticket.impacto,
             ticket.prioridad(),
-            ticket.categoria.nombre if ticket.categoria else "",
-            ticket.area.nombre if ticket.area else "",
-            ticket.creado_por.username if ticket.creado_por else "",
-            ticket.agente_asignado.username if ticket.agente_asignado else "",
-            ticket.resuelto_por.username if ticket.resuelto_por else "",
+            _sanitizar_celda_csv(ticket.categoria.nombre if ticket.categoria else ""),
+            _sanitizar_celda_csv(ticket.area.nombre if ticket.area else ""),
+            _sanitizar_celda_csv(ticket.creado_por.username if ticket.creado_por else ""),
+            _sanitizar_celda_csv(ticket.agente_asignado.username if ticket.agente_asignado else ""),
+            _sanitizar_celda_csv(ticket.resuelto_por.username if ticket.resuelto_por else ""),
             timezone.localtime(ticket.creado).strftime("%Y-%m-%d %H:%M"),
         ])
     return response

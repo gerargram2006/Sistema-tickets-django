@@ -15,6 +15,51 @@
     </div>
 </section>
 
+<div class="surface-card mb-3">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="filtroQ" class="form-label small text-muted mb-1">Buscar</label>
+                <input id="filtroQ" type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Título o descripción...">
+            </div>
+            <div class="col-md-2">
+                <label for="filtroEstado" class="form-label small text-muted mb-1">Estado</label>
+                <select id="filtroEstado" name="estado" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for valor, etiqueta in estados %}
+                    <option value="{{ valor }}" {% if estado_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="filtroArea" class="form-label small text-muted mb-1">Área</label>
+                <select id="filtroArea" name="area" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    {% for a in areas %}
+                    <option value="{{ a.id }}" {% if area_actual == a.id|stringformat:"s" %}selected{% endif %}>{{ a.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if es_agente %}
+            <div class="col-md-2">
+                <label for="filtroAsignacion" class="form-label small text-muted mb-1">Asignación</label>
+                <select id="filtroAsignacion" name="asignacion" class="form-select form-select-sm">
+                    <option value="">Cualquiera</option>
+                    <option value="mios" {% if asignacion_actual == "mios" %}selected{% endif %}>Asignados a mí</option>
+                    <option value="sin_asignar" {% if asignacion_actual == "sin_asignar" %}selected{% endif %}>Sin asignar</option>
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filtrar</button>
+                {% if q or estado_actual or area_actual or asignacion_actual %}
+                <a href="{% url 'tickets_todos' %}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="surface-card mb-4">
     <ul class="list-group list-group-flush">
         {% for t in tickets %}
@@ -47,7 +92,7 @@
 <nav aria-label="Paginación de tickets" class="d-flex justify-content-between align-items-center">
     <div>
         {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-secondary btn-sm">« Anterior</a>
+        <a href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn-outline-secondary btn-sm">« Anterior</a>
         {% else %}
         <span class="btn btn-outline-secondary btn-sm disabled">« Anterior</span>
         {% endif %}
@@ -59,7 +104,7 @@
 
     <div>
         {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary btn-sm">Siguiente »</a>
+        <a href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary btn-sm">Siguiente »</a>
         {% else %}
         <span class="btn btn-outline-secondary btn-sm disabled">Siguiente »</span>
         {% endif %}

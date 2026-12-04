@@ -690,3 +690,79 @@ class ColaFIFOTest(TestCase):
         self.assertEqual(antiguo.estado, "en_progreso")
         self.assertIsNone(nuevo.agente_asignado)
         self.assertEqual(antiguo.historial_estados.count(), 1)
+
+
+class MejorasPrioridad1y2Tests(TestCase):
+    def setUp(self):
+        self.grupo_agente = Group.objects.create(name="Agente")
+        self.grupo_cliente = Group.objects.create(name="Cliente")
+        self.agente = User.objects.create_user("agente_m", password="ClaveSegura123!")
+        self.agente.groups.add(self.grupo_agente)
+        self.cliente = User.objects.create_user("cliente_m", password="ClaveSegura123!")
+        self.cliente.groups.add(self.grupo_cliente)
+        self.ticket = Ticket.objects.create(
+            titulo="Error en factura electrónica",
+            descripcion="No descarga el PDF de la factura.",
+            creado_por=self.cliente,
+        )
+
+    def test_accion_rapida_agente_y_bloqueo_cliente(self):
+        self.client.force_login(self.cliente)
+        resp_forbidden = self.client.post(f"/{self.ticket.id}/accion-rapida/", {"accion": "tomar"})
+        self.assertEqual(resp_forbidden.status_code, 403)
+
+        self.client.force_login(self.agente)
+        resp_tomar = self.client.post(f"/{self.ticket.id}/accion-rapida/", {"accion": "tomar"})
+        self.assertEqual(resp_tomar.status_code, 302)
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.agente_asignado, self.agente)
+        self.assertEqual(self.ticket.estado, "en_progreso")
+
+        resp_comp = self.client.post(f"/{self.ticket.id}/accion-rapida/", {"accion": "completado"})
+        self.assertEqual(resp_comp.status_code, 302)
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.estado, "completado")
+        self.assertEqual(self.ticket.resuelto_por, self.agente)
+        self.assertEqual(self.ticket.historial_estados.count(), 2)
+
+    def test_busqueda_y_filtros_en_todos_tickets(self):
+        otro = Ticket.objects.create(
+            titulo="Solicitud de acceso VPN",
+            descripcion="Necesito credenciales VPN para trabajar remoto.",
+            creado_por=self.cliente,
+            agente_asignado=self.agente,
+            estado="en_progreso",
+        )
+        self.client.force_login(self.agente)
+        resp = self.client.get("/tickets/todos/", {"q": "VPN", "estado": "en_progreso", "asignacion": "mios"})
+        self.assertEqual(resp.status_code, 200)
+        tickets = list(resp.context["tickets"])
+        self.assertEqual(tickets, [otro])
+
+    def test_sanitizacion_csv_en_admin(self):
+        from .admin import _sanitizar_celda_csv
+        self.assertEqual(_sanitizar_celda_csv("=CMD()"), "'=CMD()")
+        self.assertEqual(_sanitizar_celda_csv("+1+1"), "'+1+1")
+        self.assertEqual(_sanitizar_celda_csv("-2+3"), "'-2+3")
+        self.assertEqual(_sanitizar_celda_csv("@SUM(A1)"), "'@SUM(A1)")
+        self.assertEqual(_sanitizar_celda_csv("Título normal"), "Título normal")
+
+    def test_registro_cliente_asigna_grupo_cliente_y_autentica(self):
+        resp = self.client.post("/cuentas/registro/", {
+            "username": "nuevo_cliente",
+            "email": "nuevo@example.com",
+            "password1": "ClaveMuySegura123!",
+            "password2": "ClaveMuySegura123!",
+        })
+        self.assertEqual(resp.status_code, 302)
+        user = User.objects.get(username="nuevo_cliente")
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.groups.filter(name="Cliente").exists())
+
+    def test_password_change_template_carga(self):
+        self.client.force_login(self.cliente)
+        resp = self.client.get("/cuentas/password_change/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Cambiar contraseña")
+

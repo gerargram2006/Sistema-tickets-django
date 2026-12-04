@@ -8,8 +8,24 @@
         <span class="eyebrow">Ticket #{{ ticket.id }}</span>
         <h1>{{ ticket.titulo }}</h1>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
         <a href="{% url 'lista_tickets' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+        {% if es_agente %}
+        <form method="post" action="{% url 'accion_rapida_ticket' ticket.id %}" class="d-flex gap-2 flex-wrap">
+            {% csrf_token %}
+            {% if ticket.agente_asignado_id != request.user.id %}
+            <button type="submit" name="accion" value="tomar" class="btn btn-outline-primary btn-sm">Tomar ticket</button>
+            {% endif %}
+            {% if ticket.estado != 'en_progreso' %}
+            <button type="submit" name="accion" value="en_progreso" class="btn btn-outline-warning btn-sm">En progreso</button>
+            {% endif %}
+            {% if ticket.estado != 'completado' %}
+            <button type="submit" name="accion" value="completado" class="btn btn-success btn-sm">Completar</button>
+            {% else %}
+            <button type="submit" name="accion" value="abierto" class="btn btn-outline-secondary btn-sm">Reabrir</button>
+            {% endif %}
+        </form>
+        {% endif %}
         {% if puede_editar %}
         <a href="{% url 'editar_ticket_form' ticket.id %}" class="btn btn-primary btn-sm">Editar ticket</a>
         {% else %}
@@ -81,6 +97,19 @@
                         <a href="?pos={{ pos|add:"1" }}" class="btn btn-sm btn-outline-secondary">Siguiente &rarr;</a>
                     {% endif %}
                 </div>
+                {% if comentarios|length > 1 %}
+                <details class="mt-3">
+                    <summary class="small fw-semibold text-primary" style="cursor: pointer;">Ver hilo completo ({{ comentarios|length }})</summary>
+                    <div class="mt-2 d-flex flex-column gap-2">
+                        {% for c in comentarios %}
+                        <div class="p-2 rounded-3 border bg-white">
+                            <p class="mb-1 small text-muted"><strong class="text-dark">{{ c.autor }}</strong> · {{ c.fecha }}</p>
+                            <p class="mb-0 small">{{ c.texto }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </details>
+                {% endif %}
             {% else %}
                 <p class="text-muted mb-0">Este ticket no tiene comentarios todavía.</p>
             {% endif %}

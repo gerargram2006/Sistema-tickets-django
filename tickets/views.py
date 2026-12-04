@@ -1,15 +1,16 @@
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.models import Group, User
 from django.db.models import Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect, reverse
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 from .models import Ticket, Articulo, Area, Categoria
-from .forms import ComentarioForm, TicketForm
+from .forms import ComentarioForm, RegistroClienteForm, TicketForm
 from .historial import HistorialComentarios
-from django.contrib.auth.models import User
 from .estructura import Pila
 from .servicios import asignar_siguiente_ticket_fifo, registrar_cambio_estado
 from .estructuras.arbol_bst import altura, construir_indice_balanceado, contar_pasos
@@ -198,6 +199,7 @@ def detalle_ticket(request, ticket_id):
             autor = request.user.get_full_name().strip() or request.user.username
             comentario.autor = autor[:100]
             comentario.save()
+            messages.success(request, "Comentario publicado.")
             url = reverse("detalle_ticket", args=[ticket.id])
             return redirect(f"{url}?pos={ticket.comentarios.count() - 1}")
 
@@ -224,8 +226,42 @@ def detalle_ticket(request, ticket_id):
         "puede_editar": puede_editar,
         "comentario_form": comentario_form,
         "historial_estados": historial_estados,
+        "comentarios": comentarios,
+        "es_agente": es_agente,
         "puede_deshacer": es_agente and bool(historial_estados),
     })
+
+
+@login_required
+@require_POST
+def accion_rapida_ticket(request, ticket_id):
+    es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
+    if not es_agente:
+        return HttpResponseForbidden("Solo los agentes pueden ejecutar acciones rápidas.")
+
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+    accion = request.POST.get("accion", "").strip()
+    estado_anterior = ticket.estado
+
+    if accion == "tomar":
+        ticket.agente_asignado = request.user
+        if ticket.estado == "abierto":
+            ticket.estado = "en_progreso"
+            ticket.save(update_fields=["agente_asignado", "estado"])
+            registrar_cambio_estado(ticket, estado_anterior, request.user)
+        else:
+            ticket.save(update_fields=["agente_asignado"])
+        messages.success(request, f"Ticket #{ticket.id} asignado a {request.user.username}.")
+    elif accion in dict(Ticket.ESTADOS):
+        ticket.estado = accion
+        ticket.save(update_fields=["estado"])
+        _completar_ticket(ticket, request.user)
+        registrar_cambio_estado(ticket, estado_anterior, request.user)
+        messages.success(request, f"Estado actualizado a «{ticket.get_estado_display()}».")
+    else:
+        messages.warning(request, "Acción rápida no reconocida.")
+
+    return redirect("detalle_ticket", ticket_id=ticket.id)
 
 
 @login_required
@@ -267,6 +303,7 @@ def crear_ticket_form(request):
             if es_agente:
                 _completar_ticket(ticket, request.user)
             registrar_cambio_estado(ticket, None, request.user)
+            messages.success(request, f"Ticket #{ticket.id} creado correctamente.")
             return redirect("lista_tickets")
     else:
         form = TicketForm(es_agente=es_agente)
@@ -290,6 +327,7 @@ def editar_ticket_form(request, ticket_id):
             if es_agente:
                 _completar_ticket(ticket, request.user)
             registrar_cambio_estado(ticket, estado_anterior, request.user)
+            messages.success(request, f"Ticket #{ticket.id} actualizado.")
             return redirect("detalle_ticket", ticket_id=ticket.id)
     else:
         form = TicketForm(instance=ticket, es_agente=es_agente)
@@ -303,16 +341,59 @@ class TicketListView(LoginRequiredMixin, ListView):
     paginate_by = 10
     ordering = ["-creado"]
 
+    def _es_agente(self):
+        user = self.request.user
+        return user.groups.filter(name="Agente").exists() or user.is_superuser
+
     def get_queryset(self):
-        es_agente = self.request.user.groups.filter(name="Agente").exists() or self.request.user.is_superuser
+        es_agente = self._es_agente()
         relaciones = ("categoria", "creado_por", "agente_asignado", "area")
-        if es_agente:
-            return Ticket.objects.all().select_related(*relaciones).order_by("-creado")
-        return (
-            Ticket.objects.filter(creado_por=self.request.user)
-            .select_related(*relaciones)
-            .order_by("-creado")
+        qs = (
+            Ticket.objects.all()
+            if es_agente
+            else Ticket.objects.filter(creado_por=self.request.user)
         )
+        qs = qs.select_related(*relaciones).order_by("-creado")
+
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(Q(titulo__icontains=q) | Q(descripcion__icontains=q))
+
+        estado = self.request.GET.get("estado", "").strip()
+        if estado in dict(Ticket.ESTADOS):
+            qs = qs.filter(estado=estado)
+
+        area_id = self.request.GET.get("area", "").strip()
+        if area_id.isdigit():
+            qs = qs.filter(area_id=int(area_id))
+
+        if es_agente:
+            asignacion = self.request.GET.get("asignacion", "").strip()
+            if asignacion == "mios":
+                qs = qs.filter(agente_asignado=self.request.user)
+            elif asignacion == "sin_asignar":
+                qs = qs.filter(agente_asignado__isnull=True)
+
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        es_agente = self._es_agente()
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        estado = self.request.GET.get("estado", "").strip()
+        area = self.request.GET.get("area", "").strip()
+        context.update({
+            "es_agente": es_agente,
+            "q": self.request.GET.get("q", "").strip(),
+            "estado_actual": estado if estado in dict(Ticket.ESTADOS) else "",
+            "area_actual": area if area.isdigit() else "",
+            "asignacion_actual": self.request.GET.get("asignacion", "").strip() if es_agente else "",
+            "areas": Area.objects.order_by("nombre"),
+            "estados": Ticket.ESTADOS,
+            "query_params": params.urlencode(),
+        })
+        return context
 
 @login_required
 def tablero(request):
@@ -358,3 +439,23 @@ def ruta_areas(request):
         "ruta": ruta,
         "error_seleccion": error_seleccion,
     })
+
+
+def registro_cliente(request):
+    if request.user.is_authenticated:
+        return redirect("lista_tickets")
+    if request.method == "POST":
+        form = RegistroClienteForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.is_staff = False
+            user.is_superuser = False
+            user.save()
+            grupo_cliente, _ = Group.objects.get_or_create(name="Cliente")
+            user.groups.add(grupo_cliente)
+            login(request, user)
+            messages.success(request, "Cuenta creada correctamente. ¡Bienvenido!")
+            return redirect("lista_tickets")
+    else:
+        form = RegistroClienteForm()
+    return render(request, "registration/registro.html", {"form": form})

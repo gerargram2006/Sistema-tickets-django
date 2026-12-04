@@ -61,6 +61,7 @@
                                 <li><a class="dropdown-item" href="{% url 'admin:index' %}">Panel de administración</a></li>
                                 {% endif %}
                                 <li><a class="dropdown-item" href="{% url 'tickets_todos' %}">Inventario de tickets</a></li>
+                                <li><a class="dropdown-item" href="{% url 'password_change' %}">Cambiar contraseña</a></li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}">
@@ -80,6 +81,16 @@
     {% endwith %}
 
     <main class="app-main">
+        {% if messages %}
+        <div class="mb-3" aria-live="polite">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% block contenido %}{% endblock %}
     </main>
 

@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.db.models import Q
 
@@ -97,3 +98,17 @@ class ComentarioForm(forms.ModelForm):
         if len(texto) < 3:
             raise forms.ValidationError("El comentario debe tener al menos 3 caracteres.")
         return texto
+
+
+class RegistroClienteForm(UserCreationForm):
+    email = forms.EmailField(required=False, label="Correo electrónico (opcional)")
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username", "email")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            existing = field.widget.attrs.get("class", "")
+            field.widget.attrs["class"] = f"{existing} form-control".strip()
