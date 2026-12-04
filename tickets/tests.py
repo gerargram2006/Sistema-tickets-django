@@ -7,7 +7,7 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
 from .forms import TicketForm
-from .models import Area, Articulo, Categoria, Ticket
+from .models import Area, Articulo, Categoria, Comentario, Ticket
 from .estructuras.red import red_de_areas, ruta_mas_corta
 from .estructuras.arbol_bst import (
     construir_balanceado,
@@ -343,3 +343,101 @@ class DatosDemoCommandTest(TestCase):
         self.assertTrue(Group.objects.filter(name="Cliente").exists())
         self.assertTrue(Area.objects.filter(nombre="Mesa de ayuda").exists())
         self.assertGreaterEqual(Articulo.objects.count(), 5)
+
+
+class AgenteAsignadoTest(TestCase):
+    def setUp(self):
+        self.grupo_agente = Group.objects.create(name="Agente")
+        self.agente = User.objects.create_user("agente_asignado", password="ClaveSegura123!")
+        self.agente.groups.add(self.grupo_agente)
+        self.cliente = User.objects.create_user("cliente_asignado", password="ClaveSegura123!")
+
+    def test_formulario_solo_ofrece_agentes_reales(self):
+        form = TicketForm(es_agente=True)
+        ids = set(form.fields["agente_asignado"].queryset.values_list("id", flat=True))
+        self.assertIn(self.agente.id, ids)
+        self.assertNotIn(self.cliente.id, ids)
+
+    def test_asignacion_guarda_usuario_de_django(self):
+        self.client.force_login(self.agente)
+        respuesta = self.client.post("/nuevo/", {
+            "titulo": "Asignación de agente",
+            "descripcion": "El ticket debe quedar asignado al agente autenticado.",
+            "impacto": "3",
+            "estado": "abierto",
+            "agente_asignado": self.agente.id,
+            "categoria": "",
+            "area": "",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        ticket = Ticket.objects.get(titulo="Asignación de agente")
+        self.assertEqual(ticket.agente_asignado, self.agente)
+
+    def test_completar_asigna_agente_y_resuelto(self):
+        ticket = Ticket.objects.create(
+            titulo="Ticket para completar",
+            descripcion="El agente lo completará desde el formulario.",
+            creado_por=self.cliente,
+        )
+        self.client.force_login(self.agente)
+        respuesta = self.client.post(f"/{ticket.id}/editar/", {
+            "titulo": ticket.titulo,
+            "descripcion": ticket.descripcion,
+            "impacto": "2",
+            "estado": "completado",
+            "agente_asignado": "",
+            "categoria": "",
+            "area": "",
+        })
+        self.assertEqual(respuesta.status_code, 302)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.agente_asignado, self.agente)
+        self.assertEqual(ticket.resuelto_por, self.agente)
+
+
+class ComentariosTest(TestCase):
+    def setUp(self):
+        grupo_agente = Group.objects.create(name="Agente")
+        self.agente = User.objects.create_user("agente_comentarios", password="ClaveSegura123!")
+        self.agente.groups.add(grupo_agente)
+        self.cliente = User.objects.create_user("cliente_comentarios", password="ClaveSegura123!")
+        self.ticket = Ticket.objects.create(
+            titulo="Ticket con comentarios",
+            descripcion="Ticket de prueba para agregar comentarios desde la interfaz.",
+            creado_por=self.cliente,
+        )
+
+    def test_cliente_comenta_su_ticket(self):
+        self.client.force_login(self.cliente)
+        respuesta = self.client.post(
+            f"/{self.ticket.id}/", {"texto": "  Necesito ayuda con esto  "}
+        )
+        self.assertEqual(respuesta.status_code, 302)
+        comentario = Comentario.objects.get(ticket=self.ticket)
+        self.assertEqual(comentario.autor, "cliente_comentarios")
+        self.assertEqual(comentario.texto, "Necesito ayuda con esto")
+
+    def test_cliente_no_comenta_ticket_completado(self):
+        self.ticket.estado = "completado"
+        self.ticket.save(update_fields=["estado"])
+        self.client.force_login(self.cliente)
+        respuesta = self.client.post(f"/{self.ticket.id}/", {"texto": "Intento tardío"})
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertFalse(Comentario.objects.filter(ticket=self.ticket).exists())
+
+    def test_agente_comenta_ticket_completado(self):
+        self.ticket.estado = "completado"
+        self.ticket.save(update_fields=["estado"])
+        self.client.force_login(self.agente)
+        respuesta = self.client.post(
+            f"/{self.ticket.id}/", {"texto": "Cierre registrado por el agente."}
+        )
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertTrue(Comentario.objects.filter(ticket=self.ticket).exists())
+
+    def test_comentario_corto_no_se_guarda(self):
+        self.client.force_login(self.cliente)
+        respuesta = self.client.post(f"/{self.ticket.id}/", {"texto": "ok"})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "al menos 3 caracteres")
+        self.assertFalse(Comentario.objects.filter(ticket=self.ticket).exists())
