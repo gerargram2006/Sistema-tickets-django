@@ -87,6 +87,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 # Agrega la siguiente línea semana 9:
                 'tickets.context_processors.menu_categorias',
+                'tickets.context_processors.rol_usuario',
             ],
         },
     },

@@ -54,7 +54,7 @@
                                 <li class="px-3 py-2 border-bottom">
                                     <div class="fw-bold text-dark">{{ user.get_username }}</div>
                                     <span class="user-role-badge">
-                                        {% if user.is_superuser %}Administrador{% elif user.is_staff %}Agente{% else %}Cliente{% endif %}
+                                        {% if user.is_superuser %}Administrador{% elif es_agente_global %}Agente{% else %}Cliente{% endif %}
                                     </span>
                                 </li>
                                 {% if user.is_staff %}
