@@ -97,13 +97,25 @@ class Ticket(models.Model):
         valores = {
             "impacto": self.impacto,
             "peso": self.categoria.peso if self.categoria else 1,
-            "dias": (timezone.now() - self.creado).days,
+            "dias": max(0, (timezone.now() - self.creado).days),
         }
         arbol = _obtener_arbol_prioridad()
         return evaluar_con_variables(arbol, valores)
 
     def __str__(self):
         return f"[{self.pk}] {self.titulo} - {self.estado}"
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(estado__in=["abierto", "en_progreso", "completado"]),
+                name="ticket_estado_valido",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(impacto__gte=1) & models.Q(impacto__lte=5),
+                name="ticket_impacto_entre_1_y_5",
+            ),
+        ]
 
 class Articulo(models.Model):
     titulo = models.CharField(max_length=150, unique=True)

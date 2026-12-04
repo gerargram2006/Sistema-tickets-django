@@ -37,7 +37,7 @@ def asignar_siguiente_ticket(agente):
     if ticket is None:
         return None
     ticket.agente_asignado = agente
-    cambiar_estado(ticket, "En progreso")
+    cambiar_estado(ticket, "en_progreso")
     return ticket
 
 
