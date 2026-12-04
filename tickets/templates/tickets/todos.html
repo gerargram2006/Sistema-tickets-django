@@ -7,7 +7,7 @@
     <div>
         <span class="eyebrow">Inventario general</span>
         <h1>Todos los tickets</h1>
-        <p>Listado completo paginado de 5 en 5.</p>
+        <p>Listado completo paginado de {{ page_obj.paginator.per_page }} en {{ page_obj.paginator.per_page }}.</p>
     </div>
     <a href="{% url 'lista_tickets' %}" class="btn btn-outline-secondary btn-sm">← Volver al inicio</a>
 </section>
@@ -23,6 +23,9 @@
                 </a>
             </div>
             <div class="d-flex align-items-center gap-2">
+                {% if t.categoria %}
+                <span class="badge rounded-pill text-bg-light border text-secondary">{{ t.categoria.nombre }}</span>
+                {% endif %}
                 <span class="badge rounded-pill text-bg-light border text-secondary">Impacto: {{ t.get_impacto_display }}</span>
                 <span class="status-pill
                     {% if t.estado == 'abierto' %}status-open

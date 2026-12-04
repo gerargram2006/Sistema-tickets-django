@@ -52,6 +52,29 @@
 </section>
 {% endif %}
 
+{% if urgentes and estado_actual != 'completado' %}
+<section class="surface-card mb-4" aria-label="Tickets más urgentes">
+    <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div>
+                <span class="eyebrow mb-1">Cola de prioridad · MinHeap</span>
+                <h2 class="h5 fw-bold mb-0">Atención prioritaria</h2>
+            </div>
+            <span class="text-muted small">Se calculan con impacto, peso y días transcurridos.</span>
+        </div>
+        <ol class="priority-list">
+            {% for t in urgentes %}
+            <li>
+                <span class="ticket-number">#{{ t.id }}</span>
+                <a href="{% url 'detalle_ticket' t.id %}">{{ t.titulo }}</a>
+                <span class="status-pill status-open">Prioridad {{ t.prioridad|floatformat:0 }}</span>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+{% endif %}
+
 <section class="filter-bar" aria-label="Filtros de tickets">
     <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">

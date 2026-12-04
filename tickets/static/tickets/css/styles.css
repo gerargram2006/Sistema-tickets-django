@@ -637,6 +637,32 @@ h1, h2, h3, .app-brand strong, .kpi-value {
     letter-spacing: 1px;
 }
 
+/* Cola de prioridad */
+.priority-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+.priority-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    background: #fbfcfe;
+}
+.priority-list li a {
+    flex: 1;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+.priority-list li a:hover { color: var(--navy); text-decoration: underline; }
+.priority-list li .status-pill { flex-shrink: 0; }
+
 /* Footer */
 .app-footer {
     margin-top: auto;

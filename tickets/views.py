@@ -10,6 +10,7 @@ from .historial import HistorialComentarios
 from django.contrib.auth.models import User
 from .estructuras.ranking import ranking_agentes
 from .estructuras.red import red_de_areas, ruta_mas_corta
+from .estructuras.cola_prioridad import cola_urgentes, primeros
 
 def buscar_articulo(titulo_buscado):
     # Se obtienen todos los artículos y se ordenan alfabéticamente
@@ -55,11 +56,15 @@ def lista_tickets(request):
     else:
         estado_filtro = ""
 
+    abiertos = base_tickets.filter(estado="abierto")
+    urgentes = primeros(cola_urgentes(abiertos), 5)
+
     return render(request, "tickets/lista.html", {
         "tickets": tickets,
         "es_agente": es_agente,
         "estado_actual": estado_filtro,
         "resumen": resumen,
+        "urgentes": urgentes,
     })
 
 @login_required
@@ -131,14 +136,19 @@ class TicketListView(LoginRequiredMixin, ListView):
     model = Ticket
     template_name = "tickets/todos.html"
     context_object_name = "tickets"
-    paginate_by = 5
+    paginate_by = 10
     ordering = ["-creado"]
 
     def get_queryset(self):
         es_agente = self.request.user.groups.filter(name="Agente").exists() or self.request.user.is_superuser
+        relaciones = ("categoria", "creado_por", "agente_asignado", "area")
         if es_agente:
-            return Ticket.objects.all().select_related("categoria", "creado_por")
-        return Ticket.objects.filter(creado_por=self.request.user).select_related("categoria")
+            return Ticket.objects.all().select_related(*relaciones).order_by("-creado")
+        return (
+            Ticket.objects.filter(creado_por=self.request.user)
+            .select_related(*relaciones)
+            .order_by("-creado")
+        )
 
 @login_required
 def tablero(request):
