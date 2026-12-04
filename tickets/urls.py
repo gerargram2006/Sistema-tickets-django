@@ -10,4 +10,5 @@ urlpatterns = [
     path("tablero/", views.tablero, name="tablero"),
     path("areas/red/", views.red_areas, name="red_areas"),
     path("areas/ruta/", views.ruta_areas, name="ruta_areas"),
+    path("articulos/", views.articulos, name="articulos"),
 ]

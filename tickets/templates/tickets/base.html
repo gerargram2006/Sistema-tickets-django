@@ -33,6 +33,7 @@
                     <a class="nav-link {% if url_name == 'tablero' %}active{% endif %}" href="{% url 'tablero' %}">Ranking</a>
                     <a class="nav-link {% if url_name == 'red_areas' %}active{% endif %}" href="{% url 'red_areas' %}">Áreas</a>
                     <a class="nav-link {% if url_name == 'ruta_areas' %}active{% endif %}" href="{% url 'ruta_areas' %}">Rutas</a>
+                    <a class="nav-link {% if url_name == 'articulos' %}active{% endif %}" href="{% url 'articulos' %}">Artículos</a>
                     <div class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categorías</a>
                         <div class="dropdown-menu categories-dropdown p-3">
@@ -94,6 +95,7 @@
                 <a href="{% url 'tickets_todos' %}">Todos los tickets</a>
                 <a href="{% url 'red_areas' %}">Red de áreas</a>
                 <a href="{% url 'ruta_areas' %}">Rutas de derivación</a>
+                <a href="{% url 'articulos' %}">Base de conocimiento</a>
                 <a href="{% url 'tablero' %}">Ranking</a>
             </div>
         </div>

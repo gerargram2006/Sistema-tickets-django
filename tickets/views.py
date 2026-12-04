@@ -33,6 +33,26 @@ def buscar_articulo(titulo_buscado):
 
     return None, comparaciones
 
+
+@login_required
+def articulos(request):
+    consulta = request.GET.get("q", "").strip()
+    resultado = None
+    comparaciones = 0
+    sugerencias = []
+    if consulta:
+        resultado, comparaciones = buscar_articulo(consulta)
+        if resultado is None:
+            sugerencias = Articulo.objects.filter(titulo__icontains=consulta).order_by("titulo")[:10]
+    return render(request, "tickets/articulos.html", {
+        "consulta": consulta,
+        "resultado": resultado,
+        "comparaciones": comparaciones,
+        "sugerencias": sugerencias,
+        "articulos": Articulo.objects.order_by("titulo"),
+    })
+
+
 @login_required
 def lista_tickets(request):
     es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser

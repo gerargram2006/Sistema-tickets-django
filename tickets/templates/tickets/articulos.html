@@ -1,0 +1,70 @@
+{% extends "tickets/base.html" %}
+
+{% block titulo %}Base de conocimiento{% endblock %}
+
+{% block contenido %}
+<section class="page-header">
+    <div>
+        <span class="eyebrow">Búsqueda binaria sobre títulos ordenados</span>
+        <h1>Base de conocimiento</h1>
+        <p>Encuentra artículos de ayuda; la búsqueda exacta usa el árbol binario de búsqueda.</p>
+    </div>
+</section>
+
+<div class="surface-card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label for="q" class="form-label fw-semibold small">Título del artículo</label>
+                <input id="q" name="q" type="search" class="form-control" value="{{ consulta }}" placeholder="Ej. Estados de un ticket explicados">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Buscar artículo</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if consulta %}
+    {% if resultado %}
+    <div class="surface-card mb-4">
+        <div class="card-body">
+            <span class="eyebrow">Coincidencia exacta</span>
+            <h2 class="h4 fw-bold">{{ resultado.titulo }}</h2>
+            <p class="text-muted small mb-3">{{ comparaciones }} comparaciones realizadas por la búsqueda binaria.</p>
+            <p class="mb-0">{{ resultado.contenido|linebreaksbr }}</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4">
+        <strong>Sin coincidencia exacta</strong> para «{{ consulta }}».
+        {% if sugerencias %}
+        <div class="mt-2">Sugerencias:
+            <ul class="mb-0">
+                {% for a in sugerencias %}
+                <li><a href="?q={{ a.titulo|urlencode }}">{{ a.titulo }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="mt-2 small">Prueba con otro título o consulta el listado completo.</div>
+        {% endif %}
+    </div>
+    {% endif %}
+{% endif %}
+
+<div class="surface-card">
+    <div class="card-body">
+        <h2 class="h5 fw-bold mb-3">Artículos disponibles</h2>
+        <div class="list-group list-group-flush">
+            {% for a in articulos %}
+            <a href="?q={{ a.titulo|urlencode }}" class="list-group-item list-group-item-action px-0">
+                <span class="fw-semibold text-dark">{{ a.titulo }}</span>
+            </a>
+            {% empty %}
+            <p class="text-muted mb-0">Todavía no hay artículos. Créalos desde el panel de administración.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
