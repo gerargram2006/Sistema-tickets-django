@@ -72,3 +72,28 @@ class TicketForm(forms.ModelForm):
 
     def clean_estado(self):
         return self.cleaned_data.get("estado") or "abierto"
+
+
+class ComentarioForm(forms.ModelForm):
+    class Meta:
+        model = Comentario
+        fields = ["texto"]
+        labels = {"texto": "Nuevo comentario"}
+        widgets = {
+            "texto": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Escribe una actualización o pregunta sobre este ticket...",
+                }
+            )
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["texto"].widget.attrs.update({"class": "form-control"})
+
+    def clean_texto(self):
+        texto = (self.cleaned_data.get("texto") or "").strip()
+        if len(texto) < 3:
+            raise forms.ValidationError("El comentario debe tener al menos 3 caracteres.")
+        return texto

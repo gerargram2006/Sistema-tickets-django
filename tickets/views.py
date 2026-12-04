@@ -109,6 +109,22 @@ def detalle_ticket(request, ticket_id):
         ticket = get_object_or_404(Ticket, id=ticket_id)
     else:
         ticket = get_object_or_404(Ticket, id=ticket_id, creado_por=request.user)
+
+    puede_editar = es_agente or ticket.estado != "completado"
+    comentario_form = ComentarioForm()
+    if request.method == "POST":
+        if not puede_editar:
+            return HttpResponseForbidden("No puedes comentar un ticket completado.")
+        comentario_form = ComentarioForm(request.POST)
+        if comentario_form.is_valid():
+            comentario = comentario_form.save(commit=False)
+            comentario.ticket = ticket
+            autor = request.user.get_full_name().strip() or request.user.username
+            comentario.autor = autor[:100]
+            comentario.save()
+            url = reverse("detalle_ticket", args=[ticket.id])
+            return redirect(f"{url}?pos={ticket.comentarios.count() - 1}")
+
     comentarios = list(ticket.comentarios.order_by("fecha"))
 
     historial = HistorialComentarios(comentarios)
@@ -125,7 +141,8 @@ def detalle_ticket(request, ticket_id):
         "hay_anterior": historial.hay_anterior(),
         "hay_siguiente": historial.hay_siguiente(),
         "pos": pos,
-        "puede_editar": es_agente or ticket.estado != "completado",
+        "puede_editar": puede_editar,
+        "comentario_form": comentario_form,
     })
 
 @login_required

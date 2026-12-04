@@ -42,7 +42,13 @@
                     {% endif %}
                 </dd>
                 <dt class="col-sm-3 text-muted">Agente</dt>
-                <dd class="col-sm-9">{{ ticket.agente_asignado|default:"Sin asignar" }}</dd>
+                <dd class="col-sm-9">
+                    {% if ticket.agente_asignado %}
+                        {{ ticket.agente_asignado.get_full_name|default:ticket.agente_asignado.username }}
+                    {% else %}
+                        <span class="text-muted">Sin asignar</span>
+                    {% endif %}
+                </dd>
                 <dt class="col-sm-3 text-muted">Categoría</dt>
                 <dd class="col-sm-9">{{ ticket.categoria|default:"Sin categoría" }}</dd>
                 <dt class="col-sm-3 text-muted">Creado por</dt>
@@ -80,5 +86,21 @@
             {% endif %}
         </div>
     </div>
+
+    {% if puede_editar %}
+    <div class="surface-card mt-4">
+        <div class="card-body">
+            <h5 class="card-title fw-bold mb-3">Agregar comentario</h5>
+            <form method="post" action="">
+                {% csrf_token %}
+                <div class="mb-2">{{ comentario_form.texto }}</div>
+                {% for error in comentario_form.texto.errors %}
+                    <div class="text-danger small mb-2">{{ error }}</div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-sm">Publicar comentario</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
