@@ -13,6 +13,7 @@
 </section>
 
 <div class="surface-card">
+  {% if nombres %}
   <div class="card-body table-responsive">
     <table class="table table-bordered text-center align-middle mb-0">
       <thead>
@@ -37,5 +38,11 @@
       </tbody>
     </table>
   </div>
+  {% else %}
+  <div class="card-body text-center py-5">
+    <p class="text-muted fs-5 fw-semibold mb-1">Todavía no hay áreas registradas.</p>
+    <p class="text-muted small mb-0">Crea áreas y sus derivaciones desde el panel de administración para ver la red.</p>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

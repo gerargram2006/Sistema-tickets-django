@@ -12,6 +12,7 @@
   <a href="{% url 'red_areas' %}" class="btn btn-outline-secondary btn-sm">Ver matriz de red</a>
 </section>
 
+{% if areas %}
 <div class="surface-card mb-4">
   <div class="card-body">
     <form method="get" class="row g-3 align-items-end">
@@ -38,6 +39,12 @@
   </div>
 </div>
 
+{% if error_seleccion %}
+<div class="alert alert-danger border-0 shadow-sm rounded-4 p-4">
+  {{ error_seleccion }}
+</div>
+{% endif %}
+
 {% if ruta %}
 <div class="alert alert-success border-0 shadow-sm rounded-4 p-4">
   <div class="small text-uppercase fw-bold mb-1">Ruta óptima encontrada</div>
@@ -47,6 +54,14 @@
 {% elif ruta is not None %}
 <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4">
   <strong>Sin conexión directa o indirecta:</strong> No hay ruta de {{ desde }} a {{ hasta }}.
+</div>
+{% endif %}
+{% else %}
+<div class="surface-card">
+  <div class="card-body text-center py-5">
+    <p class="text-muted fs-5 fw-semibold mb-1">No hay áreas para calcular rutas.</p>
+    <p class="text-muted small mb-0">Primero registra áreas y sus derivaciones desde el panel de administración.</p>
+  </div>
 </div>
 {% endif %}
 {% endblock %}

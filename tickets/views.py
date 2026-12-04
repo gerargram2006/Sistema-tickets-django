@@ -159,7 +159,7 @@ def tablero(request):
 
 @login_required
 def red_areas(request):
-    areas = Area.objects.order_by("nombre")
+    areas = list(Area.objects.order_by("nombre").prefetch_related("deriva_a"))
     red = red_de_areas(areas)
     filas = []
     for i in range(len(red.nombres)):
@@ -176,12 +176,22 @@ def red_areas(request):
 
 @login_required
 def ruta_areas(request):
-    areas = Area.objects.order_by("nombre")
+    areas = list(Area.objects.order_by("nombre").prefetch_related("deriva_a"))
+    nombres = {area.nombre for area in areas}
     desde = request.GET.get("desde", "")
     hasta = request.GET.get("hasta", "")
     ruta = None
+    error_seleccion = ""
     if desde and hasta:
-        red = red_de_areas(areas)
-        ruta = ruta_mas_corta(red, desde, hasta)
-    return render(request, "tickets/ruta_areas.html",
-                  {"areas": areas, "desde": desde, "hasta": hasta, "ruta": ruta})
+        if desde not in nombres or hasta not in nombres:
+            error_seleccion = "Selecciona áreas válidas de la red de derivación."
+        else:
+            red = red_de_areas(areas)
+            ruta = ruta_mas_corta(red, desde, hasta)
+    return render(request, "tickets/ruta_areas.html", {
+        "areas": areas,
+        "desde": desde,
+        "hasta": hasta,
+        "ruta": ruta,
+        "error_seleccion": error_seleccion,
+    })
