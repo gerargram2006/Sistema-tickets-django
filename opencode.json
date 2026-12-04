@@ -1,0 +1,14 @@
+{
+  "name": "Sistema-tickets-django",
+  "instructions": [
+    "AGENTS.md",
+    "agentes/README.md",
+    "agentes/instrucciones_commit.md"
+  ],
+  "agents": {
+    "commit_after_edit": true,
+    "push_forbidden": true,
+    "commit_structure": "feat: <descripcion>",
+    "do_not_delete_tests": true
+  }
+}

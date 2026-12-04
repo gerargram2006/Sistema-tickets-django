@@ -83,9 +83,15 @@
         </svg>
         <input id="buscar-ticket" type="search" class="form-control" placeholder="Buscar por título, descripción o #ID...">
     </div>
+    {% if categoria_actual %}
+    <div class="active-cat-chip">
+        <span>Rama: <strong>{{ categoria_actual }}</strong></span>
+        <a href="{% url 'lista_tickets' %}{% if estado_actual %}?estado={{ estado_actual }}{% endif %}" title="Quitar filtro de categoría" aria-label="Quitar filtro de categoría">×</a>
+    </div>
+    {% endif %}
     <div class="filter-select-wrap">
         <label for="filtro-estado">Estado:</label>
-        <select id="filtro-estado" class="form-select" onchange="location.href = this.value ? '?estado=' + this.value : '{% url 'lista_tickets' %}'">
+        <select id="filtro-estado" class="form-select" onchange="const cat = '{{ categoria_actual|escapejs }}'; const params = new URLSearchParams(); if (this.value) params.set('estado', this.value); if (cat) params.set('categoria', cat); const qs = params.toString(); location.href = qs ? '?' + qs : '{% url 'lista_tickets' %}'">
             <option value="" {% if estado_actual == '' %}selected{% endif %}>Todos los estados</option>
             <option value="abierto" {% if estado_actual == 'abierto' %}selected{% endif %}>Abierto</option>
             <option value="en_progreso" {% if estado_actual == 'en_progreso' %}selected{% endif %}>En progreso</option>
@@ -148,6 +154,48 @@
     {% endif %}
 </div>
 {% endif %}
+
+<section class="project-progress" aria-labelledby="progreso-semanal">
+    <div class="progress-heading">
+        <div>
+            <span class="eyebrow">Arquitectura del proyecto</span>
+            <h2 id="progreso-semanal">Avance semana a semana</h2>
+        </div>
+        <span class="project-tag">Estructuras de Datos · Tecsup</span>
+    </div>
+    <div class="timeline">
+        <a href="{% url 'lista_tickets' %}?categoria=Hardware" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 8 – 9</p>
+            <h3>Historial y Clasificación</h3>
+            <span>Lista doble de comentarios y árbol genérico de categorías</span>
+        </a>
+        <a href="{% url 'tickets_todos' %}" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 10 – 12</p>
+            <h3>Prioridad e Índice BST</h3>
+            <span>Árbol postfijo, roles, BST balanceado y vista paginada</span>
+        </a>
+        <a href="{% url 'tablero' %}" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 13 – 14</p>
+            <h3>Urgencias y Ranking</h3>
+            <span>Cola de prioridad MinHeap (API) y ranking con HeapSort</span>
+        </a>
+        <a href="{% url 'red_areas' %}" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 15</p>
+            <h3>Red de Derivación</h3>
+            <span>Grafo dirigido entre áreas y matriz de adyacencia</span>
+        </a>
+        <a href="{% url 'ruta_areas' %}" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 16</p>
+            <h3>Ruta Más Corta</h3>
+            <span>Recorrido en anchura (BFS) y despliegue en producción</span>
+        </a>
+    </div>
+</section>
 {% endblock %}
 
 {% block scripts %}

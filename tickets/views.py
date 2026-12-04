@@ -4,10 +4,11 @@ from django.db.models import Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect, reverse
 from django.views.generic import ListView
-from .models import Ticket, Articulo, Area
+from .models import Ticket, Articulo, Area, Categoria
 from .forms import ComentarioForm, TicketForm
 from .historial import HistorialComentarios
 from django.contrib.auth.models import User
+from .estructuras.arbol_categorias import construir_arbol, buscar_nodo, nombres_subarbol
 from .estructuras.ranking import ranking_agentes
 from .estructuras.red import red_de_areas, ruta_mas_corta
 from .estructuras.cola_prioridad import cola_urgentes, primeros
@@ -77,6 +78,16 @@ def lista_tickets(request):
     else:
         base_tickets = Ticket.objects.filter(creado_por=request.user).select_related("categoria", "area").order_by("-creado")
 
+    categoria_actual = request.GET.get("categoria", "").strip()
+    if categoria_actual:
+        arbol = construir_arbol(Categoria.objects.all())
+        nodo_cat = buscar_nodo(arbol, categoria_actual)
+        if nodo_cat is not None:
+            nombres = nombres_subarbol(nodo_cat)
+            base_tickets = base_tickets.filter(categoria__nombre__in=nombres)
+        else:
+            categoria_actual = ""
+
     resumen = {
         "total": base_tickets.count(),
         "abiertos": base_tickets.filter(estado="abierto").count(),
@@ -98,6 +109,7 @@ def lista_tickets(request):
         "tickets": tickets,
         "es_agente": es_agente,
         "estado_actual": estado_filtro,
+        "categoria_actual": categoria_actual,
         "resumen": resumen,
         "urgentes": urgentes,
     })

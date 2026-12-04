@@ -1,10 +1,22 @@
 {% load menu_tags %}
-<li>{{ nodo.nombre }}
+<li class="cat-node {% if nodo.hijos %}cat-branch{% endif %}">
     {% if nodo.hijos %}
-    <ul>
-        {% for hijo in nodo.hijos %}
-        {% nodo_menu hijo %}
-        {% endfor %}
-    </ul>
+    <details open>
+        <summary class="cat-row">
+            <span class="cat-caret" aria-hidden="true">▸</span>
+            <a class="cat-link" href="{% url 'lista_tickets' %}?categoria={{ nodo.nombre|urlencode }}" onclick="event.stopPropagation()">{{ nodo.nombre }}</a>
+            <span class="cat-count" title="{{ nodo.hijos|length }} subcategorías">{{ nodo.hijos|length }}</span>
+        </summary>
+        <ul class="cat-children">
+            {% for hijo in nodo.hijos %}
+            {% nodo_menu hijo %}
+            {% endfor %}
+        </ul>
+    </details>
+    {% else %}
+    <div class="cat-row cat-row-leaf">
+        <span class="cat-leaf-dot" aria-hidden="true"></span>
+        <a class="cat-link" href="{% url 'lista_tickets' %}?categoria={{ nodo.nombre|urlencode }}">{{ nodo.nombre }}</a>
+    </div>
     {% endif %}
 </li>

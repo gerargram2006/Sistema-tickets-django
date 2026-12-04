@@ -28,3 +28,44 @@ def construir_arbol(categorias):
                 padre_nodo.agregar_hijo(nodo_actual)
                 
     return raiz
+
+
+def buscar_nodo(raiz, nombre):
+    """Busca un nodo por nombre en el árbol genérico (preorden)."""
+    if raiz is None:
+        return None
+    if raiz.nombre == nombre:
+        return raiz
+    for hijo in raiz.hijos:
+        encontrado = buscar_nodo(hijo, nombre)
+        if encontrado is not None:
+            return encontrado
+    return None
+
+
+def nombres_subarbol(nodo):
+    """Devuelve el nombre del nodo y de todos sus descendientes (preorden)."""
+    if nodo is None:
+        return []
+    nombres = [nodo.nombre]
+    for hijo in nodo.hijos:
+        nombres.extend(nombres_subarbol(hijo))
+    return nombres
+
+
+def _recolectar_nombres(nodo):
+    nombres = [nodo.nombre]
+    for hijo in nodo.hijos:
+        nombres.extend(_recolectar_nombres(hijo))
+    return nombres
+
+
+def obtener_rama_nombres(raiz, nombre_objetivo):
+    """Busca un nodo en el árbol genérico y devuelve su nombre y el de todos sus descendientes."""
+    if raiz.nombre == nombre_objetivo:
+        return _recolectar_nombres(raiz)
+    for hijo in raiz.hijos:
+        encontrado = obtener_rama_nombres(hijo, nombre_objetivo)
+        if encontrado:
+            return encontrado
+    return []

@@ -60,3 +60,11 @@ Orden cuando toca modelos: `makemigrations` → `migrate` → `runserver`.
 
 - No hay lint, formatter ni typecheck configurados en el repo.
 - No hay tests de integración ni servicios externos requeridos (sqlite embebido, email por consola).
+
+## Reglas para agentes (OpenCode)
+
+- Después de terminar cualquier edición, crear un commit obligatorio con la estructura: `feat: <descripción breve del cambio realizado>`.
+- Los agentes **no pueden hacer `git push`**. Solo `git commit`.
+- No eliminar ni modificar los tests existentes en `tickets/tests.py`.
+- No borrar funcionalidad existente; las mejoras son aditivas o correctivas.
+- Las instrucciones completas están en `agentes/README.md` y `agentes/instrucciones_commit.md`.

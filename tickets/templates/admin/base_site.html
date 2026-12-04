@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Administración · Soporte') }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/svg+xml" href="{% static 'tickets/img/favicon.svg' %}?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'tickets/css/admin_custom.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="admin-brand-wrap">
+    <a href="{% url 'admin:index' %}" class="admin-brand-link">
+        <span class="admin-brand-mark" aria-hidden="true">ST</span>
+        <span class="admin-brand-text">
+            <strong>Soporte</strong>
+            <small>Panel de Administración</small>
+        </span>
+    </a>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

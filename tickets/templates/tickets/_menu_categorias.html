@@ -1,8 +1,18 @@
 {% load menu_tags %}
-<nav class="menu-categorias">
-    <ul>
+<nav class="menu-categorias" aria-label="Árbol genérico de categorías">
+    <div class="cat-tree-header">
+        <div>
+            <span class="eyebrow mb-0">Árbol genérico</span>
+            <small class="d-block text-muted">Haz clic en una rama o subcategoría para filtrar</small>
+        </div>
+        <button type="button" id="toggleAllCategories" class="btn-cat-toggle-all">Contraer</button>
+    </div>
+    <ul class="cat-root">
         {% for nodo in menu_categorias.hijos %}
         {% nodo_menu nodo %}
         {% endfor %}
     </ul>
+    <div class="cat-tree-footer">
+        <a href="{% url 'lista_tickets' %}" class="cat-reset-link">Ver todas las categorías →</a>
+    </div>
 </nav>
