@@ -74,7 +74,7 @@ def detalle_ticket(request, ticket_id):
         ticket = get_object_or_404(Ticket, id=ticket_id)
     else:
         ticket = get_object_or_404(Ticket, id=ticket_id, creado_por=request.user)
-    comentarios = ticket.comentarios.order_by("fecha")
+    comentarios = list(ticket.comentarios.order_by("fecha"))
 
     historial = HistorialComentarios(comentarios)
     try:
@@ -90,6 +90,7 @@ def detalle_ticket(request, ticket_id):
         "hay_anterior": historial.hay_anterior(),
         "hay_siguiente": historial.hay_siguiente(),
         "pos": pos,
+        "puede_editar": es_agente or ticket.estado != "completado",
     })
 
 @login_required
