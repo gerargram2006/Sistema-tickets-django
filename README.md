@@ -26,6 +26,12 @@ Abre http://127.0.0.1:8000/ para iniciar sesión. Panel administrativo: http://1
 
 Crea los usuarios desde `/admin/` y agrégalos a los grupos `Cliente` o `Agente`. Se recomienda al menos un usuario por grupo. También asigna `peso=3` a la categoría crítica `Hardware`.
 
+Para cargar grupos, subcategorías, áreas con derivaciones y artículos de ejemplo ejecuta:
+
+```bash
+python manage.py datos_demo
+```
+
 ## Preguntas Semana 8
 
 ### a) ¿Qué equivale, en su lista doble, a `has_previous()` y a `has_next()` del `Paginator`?
