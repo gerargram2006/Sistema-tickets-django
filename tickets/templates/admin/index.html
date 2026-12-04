@@ -1,0 +1,133 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_dashboard_tags %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+{% get_admin_stats as stats %}
+
+<section class="adm-hero">
+    <div class="adm-hero-copy">
+        <span class="adm-eyebrow">Centro de Control</span>
+        <h2>Resumen operativo en tiempo real</h2>
+        <p>Administra tickets, usuarios, áreas de derivación y categorías desde un solo lugar.</p>
+    </div>
+    <div class="adm-quick-actions">
+        <a href="/admin/tickets/ticket/add/" class="adm-qa-btn adm-qa-primary">+ Nuevo ticket</a>
+        <a href="/admin/tickets/area/add/" class="adm-qa-btn">+ Área</a>
+        <a href="/admin/tickets/categoria/add/" class="adm-qa-btn">+ Categoría</a>
+        <a href="/admin/auth/user/add/" class="adm-qa-btn">+ Usuario</a>
+        <a href="/" class="adm-qa-btn adm-qa-ghost">Ir al portal ↗</a>
+    </div>
+</section>
+
+<section class="adm-kpi-grid" aria-label="Métricas del sistema">
+    <a href="/admin/tickets/ticket/" class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Total tickets</span>
+            <span class="adm-kpi-dot dot-navy"></span>
+        </div>
+        <strong class="adm-kpi-num">{{ stats.tickets_total }}</strong>
+        <span class="adm-kpi-sub">Ver inventario completo →</span>
+    </a>
+    <a href="/admin/tickets/ticket/?estado__exact=abierto" class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Abiertos</span>
+            <span class="adm-kpi-dot dot-amber"></span>
+        </div>
+        <strong class="adm-kpi-num num-amber">{{ stats.tickets_abiertos }}</strong>
+        <span class="adm-kpi-sub">Pendientes de atención →</span>
+    </a>
+    <a href="/admin/tickets/ticket/?estado__exact=en_progreso" class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">En progreso</span>
+            <span class="adm-kpi-dot dot-blue"></span>
+        </div>
+        <strong class="adm-kpi-num num-blue">{{ stats.tickets_progreso }}</strong>
+        <span class="adm-kpi-sub">En revisión técnica →</span>
+    </a>
+    <a href="/admin/tickets/ticket/?estado__exact=completado" class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Completados</span>
+            <span class="adm-kpi-dot dot-green"></span>
+        </div>
+        <strong class="adm-kpi-num num-green">{{ stats.tickets_completados }}</strong>
+        <span class="adm-kpi-sub">Resueltos y cerrados →</span>
+    </a>
+</section>
+
+<section class="adm-mini-strip" aria-label="Catálogos del sistema">
+    <a href="/admin/auth/user/" class="adm-mini-pill"><strong>{{ stats.usuarios }}</strong> Usuarios</a>
+    <a href="/admin/tickets/area/" class="adm-mini-pill"><strong>{{ stats.areas }}</strong> Áreas</a>
+    <a href="/admin/tickets/categoria/" class="adm-mini-pill"><strong>{{ stats.categorias }}</strong> Categorías</a>
+    <a href="/admin/tickets/articulo/" class="adm-mini-pill"><strong>{{ stats.articulos }}</strong> Artículos</a>
+    <div class="adm-model-search">
+        <input type="search" id="admModelFilter" placeholder="Filtrar módulos (ej. Tickets, Áreas, Usuarios)...">
+    </div>
+</section>
+
+<div id="content-main" class="adm-dashboard-main">
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+
+<script>
+(function () {
+    const filterInput = document.getElementById("admModelFilter");
+    if (!filterInput) return;
+    filterInput.addEventListener("input", function () {
+        const q = filterInput.value.trim().toLowerCase();
+        document.querySelectorAll("#content-main .module").forEach(function (mod) {
+            let anyVisible = false;
+            mod.querySelectorAll("tbody tr").forEach(function (row) {
+                const text = row.textContent.toLowerCase();
+                const match = !q || text.indexOf(q) !== -1;
+                row.style.display = match ? "" : "none";
+                if (match) anyVisible = true;
+            });
+            mod.style.display = anyVisible ? "" : "none";
+        });
+    });
+})();
+</script>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+    <div class="module" id="recent-actions-module">
+        <h2>{% translate 'Recent actions' %}</h2>
+        <h3>{% translate 'My actions' %}</h3>
+            {% load log %}
+            {% get_admin_log 10 as admin_log for_user user %}
+            {% if not admin_log %}
+            <p>{% translate 'None available' %}</p>
+            {% else %}
+            <ul class="actionlist">
+            {% for entry in admin_log %}
+            <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+                <span class="visually-hidden">{% if entry.is_addition %}{% translate 'Added:' %}{% elif entry.is_change %}{% translate 'Changed:' %}{% elif entry.is_deletion %}{% translate 'Deleted:' %}{% endif %}</span>
+                {% if entry.is_deletion or not entry.get_admin_url %}
+                    {{ entry.object_repr }}
+                {% else %}
+                    <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                {% endif %}
+                <br>
+                {% if entry.content_type %}
+                    <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+                {% else %}
+                    <span class="mini quiet">{% translate 'Unknown content' %}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+            </ul>
+            {% endif %}
+    </div>
+</div>
+{% endblock %}
