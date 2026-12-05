@@ -13,7 +13,107 @@
 
 {% block responsive %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'tickets/css/admin_custom.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'tickets/css/admin_custom.css' %}?v=9">
+<style>
+#user-tools.adm-usertools { display: flex; align-items: center; gap: 10px; }
+.adm-usertools-top { display: inline-flex; align-items: center; gap: 8px; order: 2; }
+.adm-user-links { display: inline-flex; align-items: center; gap: 6px; order: 1; }
+.adm-user-welcome { color: rgba(255,255,255,0.78); margin-right: 4px; }
+.adm-user-welcome strong { color: #ffffff; }
+.adm-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+@media (max-width: 767px) {
+    html, body, #container, #main, #content {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+    #header {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 12px 14px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+    }
+    #branding { width: auto !important; float: none !important; margin: 0 !important; }
+    .admin-brand-text small { display: none; }
+    #user-tools.adm-usertools {
+        width: auto !important;
+        flex: 1 1 auto !important;
+        float: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .adm-usertools-top { order: 1 !important; display: flex !important; align-items: center !important; gap: 6px !important; }
+    .adm-menu-toggle { display: inline-flex !important; }
+    .adm-user-links {
+        order: 2 !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        margin-top: 0;
+        padding: 0;
+        border-radius: 12px;
+        background: rgba(10,16,36,0.52);
+        transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.2s ease, margin-top 0.2s ease;
+    }
+    .adm-user-links.is-open {
+        max-height: 260px;
+        opacity: 1;
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid rgba(255,255,255,0.14);
+    }
+    .adm-user-welcome {
+        padding: 4px 10px 8px;
+        margin: 0 0 4px;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+        text-align: left;
+    }
+    .adm-user-links a,
+    .adm-user-links #logout-form,
+    .adm-user-links #logout-form button {
+        width: 100% !important;
+        text-align: left !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        padding: 8px 10px !important;
+    }
+    .adm-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    .adm-kpi-card { padding: 14px !important; }
+    .adm-kpi-num { font-size: 26px !important; }
+}
+</style>
 {% endblock %}
 
 {% block branding %}
