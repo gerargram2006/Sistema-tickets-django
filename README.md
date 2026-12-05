@@ -1,35 +1,65 @@
-# Sistema de Gestión de Tickets de Soporte
+# 🎫 Sistema de Gestión de Tickets de Soporte
 
-Proyecto del portafolio de Estructuras de Datos y Algoritmos (Tecsup), desarrollado con Django.
+![Django](https://img.shields.io/badge/Django-6.1.1-092E20?style=for-the-badge&logo=django&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![DRF](https://img.shields.io/badge/Django_REST-3.18.3-A30000?style=for-the-badge&logo=django&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![PythonAnywhere](https://img.shields.io/badge/Live-PythonAnywhere-1D9BF0?style=for-the-badge&logo=pythonanywhere&logoColor=white)
 
-## Integrantes
+Proyecto del portafolio de **Estructuras de Datos y Algoritmos (Tecsup)**, desarrollado con Django. Implementa pilas, colas FIFO y circulares, listas doblemente enlazadas, árboles genéricos, árboles de expresión postfija, BST balanceado, MinHeap/MaxHeap (HeapSort) y grafos dirigidos con BFS sobre un sistema real de mesa de ayuda.
 
-- Hugo Flores Merma
-- Gerar Camma
-- Samuel Llallacachi Salhua
+> 🌐 **Aplicación desplegada en vivo:** [https://gerargram2006.pythonanywhere.com](https://gerargram2006.pythonanywhere.com)
 
-## Cómo ejecutar
+---
+
+## 👥 Integrantes
+
+- **Hugo Flores Merma**
+- **Gerar Camma**
+- **Samuel Llallacachi Salhua**
+
+---
+
+## 🛠️ Tecnologías utilizadas
+
+| Capa | Tecnología | Uso en el proyecto |
+|---|---|---|
+| **Backend** | Python 3.13 · Django 6.1.1 | Vistas, ORM, autenticación, RBAC por grupos y panel `/admin/` personalizado |
+| **API REST** | Django REST Framework 3.18.3 | Endpoint `/api/tickets/urgentes/` con `SessionAuthentication` y *throttling* |
+| **Frontend** | HTML5 · CSS3 · Bootstrap 5.3 · JS | Interfaz responsiva, KPIs interactivos, árbol colapsable y buscador en vivo |
+| **Base de datos** | SQLite 3 (local/PA) · PostgreSQL (`psycopg`) | Persistencia relacional con `dj-database-url` para producción |
+| **Despliegue** | PythonAnywhere · Gunicorn · WhiteNoise | Servido WSGI, archivos estáticos comprimidos y `/healthz/` |
+| **Seguridad** | Middleware propio · `ComplejidadPasswordValidator` | Rate limiting por IP, contraseñas ≥ 12 caracteres, headers de seguridad y CSRF |
+
+---
+
+## 🚀 Cómo ejecutar en local
 
 ```bash
 python -m venv venv
 venv/bin/python -m pip install -r requirements.txt
-venv/bin/python manage.py makemigrations
 venv/bin/python manage.py migrate
+venv/bin/python manage.py datos_demo
 venv/bin/python manage.py runserver
 ```
 
-En Windows, activa el entorno y usa `venv\Scripts\python.exe` en lugar de `venv/bin/python`.
+> En Windows, activa el entorno y usa `venv\Scripts\python.exe` en lugar de `venv/bin/python`.
 
-Abre http://127.0.0.1:8000/ para iniciar sesión. Panel administrativo: http://127.0.0.1:8000/admin/.
+- **Portal:** http://127.0.0.1:8000/
+- **Panel administrativo:** http://127.0.0.1:8000/admin/
+- **Registro público (solo Clientes):** http://127.0.0.1:8000/cuentas/registro/
 
-## Usuarios y roles de prueba
+## 🔐 Usuarios y roles de prueba
 
-Crea los usuarios desde `/admin/` y agrégalos a los grupos `Cliente` o `Agente`. Se recomienda al menos un usuario por grupo. También asigna `peso=3` a la categoría crítica `Hardware`.
+El sistema usa control de acceso basado en roles (**RBAC**) mediante los grupos `Cliente` y `Agente` (más `is_superuser`):
+- **Clientes:** pueden registrarse desde `/cuentas/registro/` (se asignan automáticamente al grupo `Cliente`, sin acceso a `/admin/`) y solo ven sus propios tickets.
+- **Agentes y Administradores:** se crean desde `/admin/` o con `cuentas_demo` y gestionan la cola FIFO, prioridades, estados y derivaciones.
 
-Para cargar grupos, subcategorías, áreas con derivaciones y artículos de ejemplo ejecuta:
+Para cargar grupos, subcategorías, áreas con derivaciones y artículos de ejemplo, y crear cuentas de evaluación:
 
 ```bash
 python manage.py datos_demo
+python manage.py cuentas_demo
 ```
 
 ## Preguntas Semana 8
