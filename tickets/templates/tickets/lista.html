@@ -171,38 +171,44 @@
             <span class="eyebrow">Arquitectura del proyecto</span>
             <h2 id="progreso-semanal">Avance semana a semana</h2>
         </div>
-        <span class="project-tag">Estructuras de Datos · Tecsup</span>
+        <span class="project-tag">Semanas 4 – 16 · Estructuras de Datos · Tecsup</span>
     </div>
     <div class="timeline">
+        <a href="{% url 'lista_tickets' %}?estado=abierto" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 4 – 5</p>
+            <h3>Pilas y Colas FIFO</h3>
+            <span>Historial de deshacer con Pila y asignación de tickets en orden FIFO</span>
+        </a>
+        <a href="{% url 'articulos' %}" class="timeline-card">
+            <span class="timeline-dot"></span>
+            <p>Semana 6 – 7</p>
+            <h3>Cola Circular y Catálogo</h3>
+            <span>Buffer circular, búsqueda binaria de artículos y formulario de tickets</span>
+        </a>
         <a href="{% url 'lista_tickets' %}?categoria=Hardware" class="timeline-card">
             <span class="timeline-dot"></span>
             <p>Semana 8 – 9</p>
-            <h3>Historial y Clasificación</h3>
-            <span>Lista doble de comentarios y árbol genérico de categorías</span>
+            <h3>Historial y Categorías</h3>
+            <span>Lista doblemente enlazada de comentarios y árbol genérico recursivo</span>
         </a>
-        <a href="{% url 'tickets_todos' %}" class="timeline-card">
+        <a href="{% url 'buscar_ticket_bst' %}" class="timeline-card">
             <span class="timeline-dot"></span>
             <p>Semana 10 – 12</p>
             <h3>Prioridad e Índice BST</h3>
-            <span>Árbol postfijo, roles, BST balanceado y vista paginada</span>
+            <span>Árbol de expresión postfija, roles, índice BST y vista paginada</span>
         </a>
         <a href="{% url 'tablero' %}" class="timeline-card">
             <span class="timeline-dot"></span>
             <p>Semana 13 – 14</p>
             <h3>Urgencias y Ranking</h3>
-            <span>Cola de prioridad MinHeap (API) y ranking con HeapSort</span>
-        </a>
-        <a href="{% url 'red_areas' %}" class="timeline-card">
-            <span class="timeline-dot"></span>
-            <p>Semana 15</p>
-            <h3>Red de Derivación</h3>
-            <span>Grafo dirigido entre áreas y matriz de adyacencia</span>
+            <span>Cola de prioridad MinHeap (API REST) y ranking con HeapSort</span>
         </a>
         <a href="{% url 'ruta_areas' %}" class="timeline-card">
             <span class="timeline-dot"></span>
-            <p>Semana 16</p>
-            <h3>Ruta Más Corta</h3>
-            <span>Recorrido en anchura (BFS) y despliegue en producción</span>
+            <p>Semana 15 – 16</p>
+            <h3>Red de Áreas y Ruta BFS</h3>
+            <span>Grafo dirigido con matriz de adyacencia, ruta más corta BFS y despliegue</span>
         </a>
     </div>
 </section>

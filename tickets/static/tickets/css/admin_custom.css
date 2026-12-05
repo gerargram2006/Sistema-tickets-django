@@ -47,6 +47,7 @@ html[data-theme="light"] {
 }
 
 html[data-theme="dark"] {
+    color-scheme: dark;
     --primary: #334680;
     --secondary: #141b30;
     --accent: #93b8ff;
@@ -80,6 +81,7 @@ html[data-theme="dark"] {
 
 @media (prefers-color-scheme: dark) {
     html[data-theme="auto"] {
+        color-scheme: dark;
         --primary: #334680;
         --secondary: #141b30;
         --accent: #93b8ff;
@@ -197,46 +199,78 @@ h1, h2, h3, .module caption, #site-name strong, .adm-kpi-num {
     transform: translateY(-1px);
 }
 
-/* Botón interactivo de tema Claro / Oscuro / Auto */
+/* Botón pill con texto para cambiar tema (Auto / Claro / Oscuro) */
 button.theme-toggle {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0 !important;
+    gap: 7px;
+    width: auto !important;
+    min-width: 112px;
+    height: 32px;
+    padding: 0 13px !important;
     margin-left: 8px;
-    border-radius: 50% !important;
+    border-radius: 999px !important;
     border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    background: rgba(255, 255, 255, 0.10) !important;
-    color: #e2e8f0 !important;
+    background: rgba(255, 255, 255, 0.11) !important;
+    color: #f8fafc !important;
+    font-family: var(--font-family-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1;
+    white-space: nowrap;
     vertical-align: middle;
     cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-                background 0.2s ease,
-                border-color 0.2s ease,
-                box-shadow 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 }
 
 button.theme-toggle:hover {
     background: rgba(255, 255, 255, 0.22) !important;
-    border-color: rgba(165, 196, 255, 0.7) !important;
-    transform: scale(1.1) rotate(16deg);
-    box-shadow: 0 0 0 4px rgba(147, 197, 253, 0.24), 0 4px 14px rgba(0, 0, 0, 0.24);
+    border-color: rgba(165, 196, 255, 0.72) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.22), 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 button.theme-toggle:active {
-    transform: scale(0.92) rotate(-8deg);
+    transform: scale(0.97);
 }
 
-button.theme-toggle svg.theme-icon-when-auto,
-button.theme-toggle svg.theme-icon-when-dark,
-button.theme-toggle svg.theme-icon-when-light {
-    width: 17px;
-    height: 17px;
-    color: #f8fafc !important;
-    background: transparent !important;
+.theme-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #fbbf24 50%, #818cf8 50%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="light"] .theme-pill-dot {
+    background: #fbbf24;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.32);
+}
+
+html[data-theme="dark"] .theme-pill-dot {
+    background: #93c5fd;
+    box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.32);
+}
+
+button.theme-toggle .theme-text {
+    display: none;
+}
+
+html[data-theme="auto"] button.theme-toggle .theme-text-auto,
+html:not([data-theme]) button.theme-toggle .theme-text-auto {
+    display: inline;
+}
+
+html[data-theme="light"] button.theme-toggle .theme-text-light {
+    display: inline;
+}
+
+html[data-theme="dark"] button.theme-toggle .theme-text-dark {
+    display: inline;
 }
 
 /* Breadcrumbs */
@@ -584,9 +618,89 @@ div.breadcrumbs {
 }
 
 #changelist .actions {
-    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 13px 16px;
     background: var(--darkened-bg);
     border-bottom: 1px solid var(--hairline-color);
+    color: var(--body-medium-color);
+}
+
+#changelist .actions .adm-action-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#changelist .actions .adm-action-label {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--body-medium-color);
+}
+
+#changelist .actions select {
+    min-width: 240px;
+    height: 36px;
+    padding: 0 34px 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--body-bg);
+    color: var(--body-fg);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+#changelist .actions select:hover {
+    border-color: var(--link-fg);
+}
+
+#changelist .actions select option {
+    background-color: var(--darkened-bg);
+    color: var(--body-fg);
+    padding: 8px;
+}
+
+#changelist .actions .adm-action-btn {
+    height: 36px;
+    padding: 0 16px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, #2e3b6e 0%, #1e274d 100%) !important;
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(30, 39, 77, 0.24);
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+#changelist .actions .adm-action-btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(30, 39, 77, 0.30);
+}
+
+#changelist .actions .adm-action-btn:active {
+    transform: translateY(0);
+}
+
+#changelist .actions .adm-action-counter {
+    margin-left: auto;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-color);
+    background: var(--body-bg);
+    color: var(--body-quiet-color);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 #result_list thead th {
