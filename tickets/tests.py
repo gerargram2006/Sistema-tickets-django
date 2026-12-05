@@ -861,6 +861,27 @@ class MejorasPortalTests(TestCase):
         self.assertIn("Página no encontrada", html_404)
         self.assertIn("Error 500", html_500)
 
+    def test_politica_contrasena_rechaza_8_caracteres_y_falta_complejidad(self):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            validate_password("Ab1!cdef")
+        with self.assertRaises(ValidationError):
+            validate_password("solo_minusculas123")
+        validate_password("SoporteTecsup2026!")
+
+    def test_comando_cuentas_demo_crea_los_tres_roles(self):
+        from io import StringIO
+        from django.core.management import call_command
+
+        salida = StringIO()
+        call_command("cuentas_demo", stdout=salida)
+        self.assertTrue(User.objects.filter(username="profe_admin", is_superuser=True).exists())
+        self.assertTrue(User.objects.filter(username="profe_agente", groups__name="Agente").exists())
+        self.assertTrue(User.objects.filter(username="profe_cliente", groups__name="Cliente").exists())
+
+
 
 
 
