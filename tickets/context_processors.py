@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .models import Categoria
 from .estructuras.arbol_categorias import construir_arbol
 
@@ -13,4 +15,7 @@ def rol_usuario(request):
         and user.is_authenticated
         and (user.is_superuser or user.groups.filter(name="Agente").exists())
     )
-    return {"es_agente_global": es_agente}
+    return {
+        "es_agente_global": es_agente,
+        "support_email": getattr(settings, "SUPPORT_EMAIL", "soporte@mesadetickets.pe"),
+    }

@@ -101,7 +101,15 @@ class ComentarioForm(forms.ModelForm):
 
 
 class RegistroClienteForm(UserCreationForm):
-    email = forms.EmailField(required=False, label="Correo electrónico (opcional)")
+    email = forms.EmailField(
+        required=False,
+        label="Correo electrónico (opcional)",
+        help_text="Acepta correos institucionales o personales válidos (ej. usuario@tecsup.edu.pe o usuario@gmail.com).",
+    )
+    aceptar_terminos = forms.BooleanField(
+        required=False,
+        label="Acepto los Términos y Condiciones y la Política de Privacidad",
+    )
 
     class Meta(UserCreationForm.Meta):
         model = User
@@ -109,6 +117,26 @@ class RegistroClienteForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
+        self.fields["email"].widget.attrs.update({
+            "placeholder": "Ej. nombre@tecsup.edu.pe o nombre@gmail.com",
+            "autocomplete": "email",
+        })
+        for name, field in self.fields.items():
+            css_class = "form-check-input" if name == "aceptar_terminos" else "form-control"
             existing = field.widget.attrs.get("class", "")
-            field.widget.attrs["class"] = f"{existing} form-control".strip()
+            field.widget.attrs["class"] = f"{existing} {css_class}".strip()
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if email and User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Ya existe una cuenta registrada con ese correo electrónico.")
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.data.get("terminos_form") == "1" and not cleaned.get("aceptar_terminos"):
+            self.add_error(
+                "aceptar_terminos",
+                "Debes aceptar los Términos y Condiciones para crear tu cuenta.",
+            )
+        return cleaned

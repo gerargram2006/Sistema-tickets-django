@@ -296,6 +296,9 @@ LOGGING = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+SUPPORT_EMAIL = os.environ.get("DJANGO_SUPPORT_EMAIL", "soporte@mesadetickets.pe")
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", SUPPORT_EMAIL)
+
 if DEBUG:
     MAILERS = {
         "default": {
@@ -317,7 +320,6 @@ else:
                 },
             },
         }
-        DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "soporte@example.com")
     else:
         # Sin SMTP configurado en producción: password_reset fue retirado de urls.py.
         MAILERS = {
