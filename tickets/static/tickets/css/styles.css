@@ -355,6 +355,51 @@ details[open] > summary .cat-caret {
     box-shadow: 0 6px 16px rgba(46, 53, 95, 0.28);
 }
 
+.btn-fifo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    border: 1px solid #2b3869;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2f3d73 0%, #202a52 100%);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(32, 42, 82, 0.22);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.btn-fifo:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 7px 16px rgba(32, 42, 82, 0.28);
+}
+.btn-fifo:disabled {
+    border-color: var(--line);
+    background: #eef2f8;
+    color: var(--muted);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+.fifo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+}
+.btn-fifo:disabled .fifo-badge {
+    background: #dde4f0;
+    color: var(--muted);
+}
+
 .btn-user-pill {
     display: inline-flex;
     align-items: center;

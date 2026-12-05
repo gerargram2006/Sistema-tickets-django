@@ -165,9 +165,11 @@ def lista_tickets(request):
 
     abiertos = base_tickets.filter(estado="abierto")
     urgentes = primeros(cola_urgentes(abiertos), 5)
-    pendientes_sin_asignar = base_tickets.filter(
-        estado="abierto", agente_asignado__isnull=True
-    ).count()
+    pendientes_sin_asignar = (
+        Ticket.objects.filter(estado="abierto", agente_asignado__isnull=True).count()
+        if es_agente
+        else 0
+    )
 
     return render(request, "tickets/lista.html", {
         "tickets": tickets,

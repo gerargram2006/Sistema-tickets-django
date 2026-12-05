@@ -18,12 +18,13 @@
         </p>
     </div>
     {% if es_agente %}
-    <form method="post" action="{% url 'tomar_siguiente_ticket' %}">
+    <form method="post" action="{% url 'tomar_siguiente_ticket' %}" class="fifo-action-form">
         {% csrf_token %}
-        <button type="submit" class="btn btn-primary btn-sm"
-                title="{{ pendientes_sin_asignar }} ticket(s) abiertos sin asignar"
+        <button type="submit" class="btn-fifo"
+                title="{% if pendientes_sin_asignar %}Asigna el ticket abierto más antiguo sin agente ({{ pendientes_sin_asignar }} en cola){% else %}No hay tickets abiertos sin agente asignado{% endif %}"
                 {% if not pendientes_sin_asignar %}disabled{% endif %}>
-            Tomar siguiente ticket (FIFO)
+            <span>{% if pendientes_sin_asignar %}Tomar siguiente ticket (FIFO){% else %}Cola FIFO vacía{% endif %}</span>
+            <span class="fifo-badge">{{ pendientes_sin_asignar }}</span>
         </button>
     </form>
     {% endif %}
