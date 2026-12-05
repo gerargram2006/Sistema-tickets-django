@@ -296,8 +296,8 @@ LOGGING = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-SUPPORT_EMAIL = os.environ.get("DJANGO_SUPPORT_EMAIL", "soporte@mesadetickets.pe")
-DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", SUPPORT_EMAIL)
+SUPPORT_EMAIL = os.environ.get("DJANGO_SUPPORT_EMAIL", "").strip()
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", SUPPORT_EMAIL or "no-reply@localhost")
 
 if DEBUG:
     MAILERS = {

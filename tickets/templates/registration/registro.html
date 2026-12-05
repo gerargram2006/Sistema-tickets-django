@@ -69,11 +69,8 @@
         <button class="btn btn-primary w-100 py-2 mt-2" type="submit">Registrarme como cliente</button>
     </form>
 
-    <p class="text-center text-muted small mt-3 mb-2">
+    <p class="text-center text-muted small mt-3 mb-0">
         ¿Ya tienes cuenta? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Inicia sesión</a>
-    </p>
-    <p class="text-center text-muted small mb-0">
-        Soporte oficial: <a href="mailto:{{ support_email }}" class="text-decoration-none">{{ support_email }}</a>
     </p>
 </main>
 
@@ -88,7 +85,7 @@
                 <p><strong>1. Alcance del servicio:</strong> Esta plataforma permite a los clientes registrar incidencias técnicas, consultar la base de conocimiento y dar seguimiento a sus propios tickets.</p>
                 <p><strong>2. Rol de cuenta:</strong> Las cuentas creadas desde este formulario se asignan exclusivamente al grupo <strong>Cliente</strong>. Los permisos de agente o administrador solo son otorgados por el equipo responsable.</p>
                 <p><strong>3. Uso responsable y seguridad:</strong> El usuario se compromete a proporcionar información veraz y mantener una contraseña segura (mínimo 12 caracteres con mayúscula, minúscula, número y símbolo).</p>
-                <p><strong>4. Privacidad y contacto:</strong> Los tickets y comentarios solo son visibles para su autor y los agentes autorizados. Para consultas o soporte de cuenta, escribe a <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+                <p><strong>4. Privacidad y contacto:</strong> Los tickets y comentarios solo son visibles para su autor y los agentes autorizados. Para consultas o soporte de cuenta, comunícate con la mesa de ayuda desde la plataforma.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>

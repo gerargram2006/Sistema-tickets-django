@@ -17,5 +17,5 @@ def rol_usuario(request):
     )
     return {
         "es_agente_global": es_agente,
-        "support_email": getattr(settings, "SUPPORT_EMAIL", "soporte@mesadetickets.pe"),
+        "support_email": getattr(settings, "SUPPORT_EMAIL", ""),
     }
