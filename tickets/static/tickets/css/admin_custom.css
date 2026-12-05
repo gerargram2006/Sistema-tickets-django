@@ -174,13 +174,56 @@ h1, h2, h3, .module caption, #site-name strong, .adm-kpi-num {
     margin-top: 2px;
 }
 
-#user-tools {
+#user-tools.adm-usertools {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
     font-size: 12.5px;
     font-weight: 600;
     letter-spacing: 0.2px;
+}
+
+.adm-usertools-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    order: 2;
+}
+
+.adm-user-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    order: 1;
+}
+
+.adm-user-welcome {
+    color: rgba(255, 255, 255, 0.78);
+    margin-right: 4px;
+}
+
+.adm-user-welcome strong {
+    color: #ffffff;
+}
+
+.adm-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.adm-menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.22);
 }
 
 #user-tools a,
@@ -803,55 +846,96 @@ body, #content, #nav-sidebar, .module, #changelist, #changelist-filter {
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        padding: 14px 16px !important;
+        padding: 12px 14px !important;
         display: flex !important;
-        flex-direction: column !important;
+        flex-wrap: wrap !important;
+        flex-direction: row !important;
         align-items: center !important;
-        justify-content: center !important;
+        justify-content: space-between !important;
         gap: 10px !important;
     }
 
     #branding {
-        width: 100% !important;
+        width: auto !important;
         display: flex !important;
-        justify-content: center !important;
+        align-items: center !important;
         float: none !important;
         margin: 0 !important;
     }
 
-    #user-tools {
-        width: 100% !important;
-        max-width: 100% !important;
-        float: none !important;
+    .admin-brand-text small {
+        display: none;
+    }
+
+    #user-tools.adm-usertools {
+        width: auto !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        gap: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
+    }
+
+    .adm-usertools-top {
+        order: 1 !important;
         display: flex !important;
-        flex-wrap: wrap !important;
         align-items: center !important;
-        justify-content: center !important;
-        gap: 6px 8px !important;
-        text-align: center !important;
-        white-space: normal !important;
-        font-size: 11.5px !important;
-        line-height: 1.4 !important;
+        gap: 6px !important;
     }
 
-    #user-tools a,
-    #logout-form button {
-        padding: 5px 9px !important;
-        white-space: nowrap;
-    }
-
-    #logout-form {
+    .adm-menu-toggle {
         display: inline-flex !important;
-        margin: 0 !important;
+    }
+
+    .adm-user-links {
+        order: 2 !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        margin-top: 0;
+        padding: 0;
+        border-radius: 12px;
+        background: rgba(10, 16, 36, 0.45);
+        transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.2s ease, margin-top 0.2s ease;
+    }
+
+    .adm-user-links.is-open {
+        max-height: 260px;
+        opacity: 1;
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .adm-user-welcome {
+        padding: 4px 10px 8px;
+        margin: 0 0 4px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        text-align: left;
+    }
+
+    .adm-user-links a,
+    .adm-user-links #logout-form,
+    .adm-user-links #logout-form button {
+        width: 100% !important;
+        text-align: left !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        padding: 8px 10px !important;
     }
 
     button.theme-toggle {
-        margin: 2px 0 0 !important;
+        margin: 0 !important;
         min-width: auto !important;
-        padding: 0 11px !important;
-        height: 30px !important;
+        padding: 0 10px !important;
+        height: 32px !important;
         font-size: 11.5px !important;
     }
 

@@ -13,7 +13,7 @@
 
 {% block responsive %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'tickets/css/admin_custom.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'tickets/css/admin_custom.css' %}?v=8">
 {% endblock %}
 
 {% block branding %}
@@ -28,6 +28,44 @@
 </div>
 {% if user.is_anonymous %}
   {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools" class="adm-usertools">
+    <div class="adm-usertools-top">
+        {% include "admin/color_theme_toggle.html" %}
+        <button type="button" class="adm-menu-toggle" id="admMenuToggle" aria-expanded="false" aria-controls="admUserLinks">
+            Menú ☰
+        </button>
+    </div>
+    <div class="adm-user-links" id="admUserLinks">
+        <span class="adm-user-welcome">Hola, <strong>{% firstof user.get_short_name user.get_username %}</strong></span>
+        {% if site_url %}
+            <a href="{{ site_url }}">Ver el sitio</a>
+        {% endif %}
+        {% if user.has_usable_password %}
+            <a href="{% url 'admin:password_change' %}">Cambiar contraseña</a>
+        {% endif %}
+        <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</div>
+<script>
+(function () {
+    const btn = document.getElementById("admMenuToggle");
+    const panel = document.getElementById("admUserLinks");
+    if (!btn || !panel) return;
+    btn.addEventListener("click", function () {
+        const open = panel.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.textContent = open ? "Cerrar ✕" : "Menú ☰";
+    });
+})();
+</script>
 {% endif %}
 {% endblock %}
 
