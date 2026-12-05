@@ -790,42 +790,147 @@ body, #content, #nav-sidebar, .module, #changelist, #changelist-filter {
     }
 }
 
-@media (max-width: 650px) {
-    .adm-kpi-grid { grid-template-columns: 1fr; }
+@media (max-width: 767px) {
+    html, body, #container, #main, #content {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+
     #header {
-        padding: 12px 14px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 14px 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
     }
+
+    #branding {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        float: none !important;
+        margin: 0 !important;
+    }
+
     #user-tools {
-        width: 100%;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin: 0;
-        text-align: left;
+        width: 100% !important;
+        max-width: 100% !important;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px 8px !important;
+        text-align: center !important;
+        white-space: normal !important;
+        font-size: 11.5px !important;
+        line-height: 1.4 !important;
     }
+
+    #user-tools a,
+    #logout-form button {
+        padding: 5px 9px !important;
+        white-space: nowrap;
+    }
+
+    #logout-form {
+        display: inline-flex !important;
+        margin: 0 !important;
+    }
+
     button.theme-toggle {
-        margin-left: 0;
+        margin: 2px 0 0 !important;
+        min-width: auto !important;
+        padding: 0 11px !important;
+        height: 30px !important;
+        font-size: 11.5px !important;
     }
-    div.breadcrumbs, #content { padding-left: 14px; padding-right: 14px; }
-    .adm-hero { padding: 16px; }
-    .adm-quick-actions { width: 100%; }
-    .adm-qa-btn { flex: 1 1 auto; justify-content: center; }
+
+    div.breadcrumbs, #content {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        box-sizing: border-box !important;
+    }
+
+    #content h1 {
+        font-size: 21px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .adm-hero {
+        padding: 16px !important;
+        gap: 14px !important;
+    }
+
+    .adm-hero-copy h2 {
+        font-size: 17px !important;
+    }
+
+    .adm-quick-actions {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .adm-qa-btn {
+        flex: 1 1 calc(50% - 6px);
+        justify-content: center;
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+
+    .adm-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .adm-kpi-card {
+        padding: 14px !important;
+    }
+
+    .adm-kpi-num {
+        font-size: 26px !important;
+    }
+
+    .adm-mini-strip {
+        gap: 6px !important;
+    }
+
+    .adm-mini-pill {
+        font-size: 11.5px !important;
+        padding: 6px 10px !important;
+    }
+
     #changelist .actions {
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
     }
+
     #changelist .actions .adm-action-controls,
     #changelist .actions select,
     #changelist .actions .adm-action-btn {
         width: 100%;
         min-width: 0;
     }
+
     #changelist .actions .adm-action-counter {
         margin-left: 0;
         text-align: center;
+    }
+}
+
+@media (max-width: 380px) {
+    .adm-kpi-grid {
+        grid-template-columns: 1fr !important;
     }
 }
 
