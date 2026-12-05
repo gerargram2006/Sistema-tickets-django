@@ -882,10 +882,22 @@ class MejorasPortalTests(TestCase):
         self.assertTrue(User.objects.filter(username="profe_cliente", groups__name="Cliente").exists())
 
     def test_registro_web_exige_aceptar_terminos_y_valida_correo_unico(self):
+        resp_otro_dominio = self.client.post("/cuentas/registro/", {
+            "terminos_form": "1",
+            "username": "cliente_otro_dom",
+            "email": "alumno@gmail.com",
+            "password1": "ClaveSegura2026#",
+            "password2": "ClaveSegura2026#",
+            "aceptar_terminos": "on",
+        })
+        self.assertEqual(resp_otro_dominio.status_code, 200)
+        self.assertContains(resp_otro_dominio, "@mesadetickets.pe")
+        self.assertFalse(User.objects.filter(username="cliente_otro_dom").exists())
+
         resp_sin_terminos = self.client.post("/cuentas/registro/", {
             "terminos_form": "1",
             "username": "cliente_sin_terminos",
-            "email": "alumno@tecsup.edu.pe",
+            "email": "alumno@mesadetickets.pe",
             "password1": "ClaveSegura2026#",
             "password2": "ClaveSegura2026#",
         })
@@ -896,7 +908,7 @@ class MejorasPortalTests(TestCase):
         resp_ok = self.client.post("/cuentas/registro/", {
             "terminos_form": "1",
             "username": "cliente_con_terminos",
-            "email": "alumno@tecsup.edu.pe",
+            "email": "alumno@mesadetickets.pe",
             "password1": "ClaveSegura2026#",
             "password2": "ClaveSegura2026#",
             "aceptar_terminos": "on",
@@ -908,7 +920,7 @@ class MejorasPortalTests(TestCase):
         resp_duplicado = self.client.post("/cuentas/registro/", {
             "terminos_form": "1",
             "username": "otro_cliente_dup",
-            "email": "ALUMNO@TECSUP.EDU.PE",
+            "email": "ALUMNO@MESADETICKETS.PE",
             "password1": "ClaveSegura2026#",
             "password2": "ClaveSegura2026#",
             "aceptar_terminos": "on",

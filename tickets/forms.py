@@ -101,10 +101,12 @@ class ComentarioForm(forms.ModelForm):
 
 
 class RegistroClienteForm(UserCreationForm):
+    DOMINIO_PERMITIDO = "@mesadetickets.pe"
+
     email = forms.EmailField(
         required=False,
-        label="Correo electrónico (opcional)",
-        help_text="Acepta correos institucionales o personales válidos (ej. usuario@tecsup.edu.pe o usuario@gmail.com).",
+        label="Correo electrónico corporativo",
+        help_text="Solo se permiten correos con el dominio @mesadetickets.pe (ej. nombre@mesadetickets.pe).",
     )
     aceptar_terminos = forms.BooleanField(
         required=False,
@@ -118,7 +120,7 @@ class RegistroClienteForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["email"].widget.attrs.update({
-            "placeholder": "Ej. nombre@tecsup.edu.pe o nombre@gmail.com",
+            "placeholder": "Ej. nombre@mesadetickets.pe",
             "autocomplete": "email",
         })
         for name, field in self.fields.items():
@@ -128,6 +130,16 @@ class RegistroClienteForm(UserCreationForm):
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()
+        es_web = self.data.get("terminos_form") == "1"
+        if es_web:
+            if not email:
+                raise forms.ValidationError(
+                    f"Ingresa un correo corporativo terminado en {self.DOMINIO_PERMITIDO}."
+                )
+            if not email.endswith(self.DOMINIO_PERMITIDO):
+                raise forms.ValidationError(
+                    f"Solo se permiten correos con el dominio {self.DOMINIO_PERMITIDO}."
+                )
         if email and User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Ya existe una cuenta registrada con ese correo electrónico.")
         return email

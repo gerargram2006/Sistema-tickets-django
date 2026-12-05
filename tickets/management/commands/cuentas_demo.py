@@ -43,7 +43,7 @@ class Command(BaseCommand):
         definiciones = [
             {
                 "username": "profe_admin",
-                "email": "profe.admin@soporte.local",
+                "email": "profe.admin@mesadetickets.pe",
                 "first_name": "Profesor",
                 "last_name": "Admin",
                 "is_staff": True,
@@ -53,7 +53,7 @@ class Command(BaseCommand):
             },
             {
                 "username": "profe_agente",
-                "email": "profe.agente@soporte.local",
+                "email": "profe.agente@mesadetickets.pe",
                 "first_name": "Profesor",
                 "last_name": "Agente",
                 "is_staff": True,
@@ -63,7 +63,7 @@ class Command(BaseCommand):
             },
             {
                 "username": "profe_cliente",
-                "email": "profe.cliente@soporte.local",
+                "email": "profe.cliente@mesadetickets.pe",
                 "first_name": "Profesor",
                 "last_name": "Cliente",
                 "is_staff": False,
