@@ -7,9 +7,12 @@
   <div>
     <span class="eyebrow">Flujo operativo</span>
     <h1>Red de derivación entre áreas</h1>
-    <p>Una celda resaltada con <strong>1</strong> indica derivación permitida desde el área fila hacia el área columna.</p>
+    <p>Una celda con <strong>1</strong> indica derivación permitida desde el área fila hacia el área columna. Haz clic en cualquier <strong>1</strong> para ver su ruta.</p>
   </div>
-  <a href="{% url 'ruta_areas' %}" class="btn btn-primary btn-sm">Calcular ruta más corta →</a>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <span class="project-tag">{{ total_areas }} {% if total_areas == 1 %}área{% else %}áreas{% endif %} · {{ total_conexiones }} {% if total_conexiones == 1 %}conexión{% else %}conexiones{% endif %}</span>
+    <a href="{% url 'ruta_areas' %}" class="btn btn-primary btn-sm">Calcular ruta más corta →</a>
+  </div>
 </section>
 
 <div class="surface-card">
@@ -28,8 +31,18 @@
         {% for fila in filas %}
         <tr>
           <th class="text-start bg-light">{{ fila.nombre }}</th>
-          {% for valor in fila.valores %}
-          <td {% if valor %}class="table-primary fw-bold"{% else %}class="text-muted"{% endif %}>{{ valor }}</td>
+          {% for celda in fila.celdas %}
+          {% if celda.valor %}
+          <td class="table-primary fw-bold p-0">
+            <a href="{% url 'ruta_areas' %}?desde={{ fila.nombre|urlencode }}&hasta={{ celda.destino|urlencode }}"
+               class="matrix-cell-link"
+               title="Ver ruta de {{ fila.nombre }} a {{ celda.destino }}">
+              1
+            </a>
+          </td>
+          {% else %}
+          <td class="text-muted">0</td>
+          {% endif %}
           {% endfor %}
           <td class="fw-semibold">{{ fila.salen }}</td>
           <td class="fw-semibold">{{ fila.llegan }}</td>

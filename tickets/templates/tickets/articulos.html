@@ -7,7 +7,7 @@
     <div>
         <span class="eyebrow">Búsqueda binaria sobre títulos ordenados</span>
         <h1>Base de conocimiento</h1>
-        <p>Encuentra artículos de ayuda; la búsqueda exacta usa el árbol binario de búsqueda.</p>
+        <p>Encuentra artículos de ayuda; la búsqueda exacta usa <strong>búsqueda binaria</strong> sobre la lista ordenada de títulos.</p>
     </div>
 </section>
 
@@ -18,8 +18,11 @@
                 <label for="q" class="form-label fw-semibold small">Título del artículo</label>
                 <input id="q" name="q" type="search" class="form-control" value="{{ consulta }}" placeholder="Ej. Estados de un ticket explicados">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary w-100">Buscar artículo</button>
+                {% if consulta %}
+                <a href="{% url 'articulos' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
             </div>
         </form>
     </div>
@@ -58,8 +61,8 @@
         <h2 class="h5 fw-bold mb-3">Artículos disponibles</h2>
         <div class="list-group list-group-flush">
             {% for a in articulos %}
-            <a href="?q={{ a.titulo|urlencode }}" class="list-group-item list-group-item-action px-0">
-                <span class="fw-semibold text-dark">{{ a.titulo }}</span>
+            <a href="?q={{ a.titulo|urlencode }}" class="list-group-item list-group-item-action px-3 rounded-2 {% if resultado and resultado.id == a.id %}active{% endif %}">
+                <span class="fw-semibold {% if resultado and resultado.id == a.id %}text-white{% else %}text-dark{% endif %}">{{ a.titulo }}</span>
             </a>
             {% empty %}
             <p class="text-muted mb-0">Todavía no hay artículos. Créalos desde el panel de administración.</p>

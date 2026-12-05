@@ -922,6 +922,96 @@ details[open] > summary .cat-caret {
 .priority-list li a:hover { color: var(--navy); text-decoration: underline; }
 .priority-list li .status-pill { flex-shrink: 0; }
 
+/* Detalle en 2 columnas */
+.detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.detail-dl {
+    display: grid;
+    gap: 14px;
+}
+.detail-dl > div {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+.detail-dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+.detail-dl dt {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 3px;
+}
+.detail-dl dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Barras de rendimiento en Ranking */
+.rank-bar-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #eef2f8;
+    overflow: hidden;
+}
+.rank-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #4f70a8 0%, #2e355f 100%);
+    transition: width 0.3s ease;
+}
+
+/* Celdas clicables en Matriz de Áreas */
+.matrix-cell-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 40px;
+    color: var(--navy);
+    text-decoration: none;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+.matrix-cell-link:hover {
+    background: var(--navy);
+    color: #ffffff;
+}
+
+/* Ruta óptima BFS visual */
+.bfs-path {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.bfs-node {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(20, 83, 45, 0.18);
+    background: #ffffff;
+    color: #14532d;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 2px 6px rgba(20, 83, 45, 0.08);
+}
+.bfs-arrow {
+    font-weight: 800;
+    color: #15803d;
+    font-size: 18px;
+}
+
 /* Footer */
 .app-footer {
     margin-top: auto;
@@ -978,6 +1068,7 @@ details[open] > summary .cat-caret {
     .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ticket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detail-layout { grid-template-columns: 1fr; }
     .app-navbar .navbar-collapse { padding-top: 14px; }
     .app-nav { margin: 0 0 12px !important; }
 }

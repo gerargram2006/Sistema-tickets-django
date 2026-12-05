@@ -3,7 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group, User
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404, redirect, reverse
 from django.views.decorators.http import require_POST
@@ -38,8 +38,9 @@ def _completar_ticket(ticket, user):
 
 
 def buscar_articulo(titulo_buscado):
-    # Se obtienen todos los artículos y se ordenan alfabéticamente
-    articulos = list(Articulo.objects.all().order_by('titulo'))
+    # Se obtienen todos los artículos y se ordenan alfabéticamente sin distinguir mayúsculas
+    objetivo = (titulo_buscado or "").strip().casefold()
+    articulos = sorted(Articulo.objects.all(), key=lambda a: a.titulo.casefold())
     inicio = 0
     fin = len(articulos) - 1
     comparaciones = 0
@@ -47,11 +48,11 @@ def buscar_articulo(titulo_buscado):
     while inicio <= fin:
         comparaciones += 1
         medio = (inicio + fin) // 2
-        titulo_medio = articulos[medio].titulo
+        titulo_medio = articulos[medio].titulo.casefold()
 
-        if titulo_medio == titulo_buscado:
+        if titulo_medio == objetivo:
             return articulos[medio], comparaciones
-        elif titulo_medio < titulo_buscado:
+        elif titulo_medio < objetivo:
             inicio = medio + 1
         else:
             fin = medio - 1
@@ -184,10 +185,13 @@ def lista_tickets(request):
 @login_required
 def detalle_ticket(request, ticket_id):
     es_agente = request.user.groups.filter(name="Agente").exists() or request.user.is_superuser
+    qs_detalle = Ticket.objects.select_related(
+        "categoria", "area", "creado_por", "agente_asignado", "resuelto_por"
+    )
     if es_agente:
-        ticket = get_object_or_404(Ticket, id=ticket_id)
+        ticket = get_object_or_404(qs_detalle, id=ticket_id)
     else:
-        ticket = get_object_or_404(Ticket, id=ticket_id, creado_por=request.user)
+        ticket = get_object_or_404(qs_detalle, id=ticket_id, creado_por=request.user)
 
     puede_editar = es_agente or ticket.estado != "completado"
     comentario_form = ComentarioForm()
@@ -399,8 +403,15 @@ class TicketListView(LoginRequiredMixin, ListView):
 
 @login_required
 def tablero(request):
-    agentes = User.objects.filter(groups__name="Agente")
-    return render(request, "tickets/tablero.html", {"ranking": ranking_agentes(agentes)})
+    agentes = User.objects.filter(groups__name="Agente").annotate(
+        num_resueltos=Count("tickets_resueltos", distinct=True)
+    )
+    ranking = ranking_agentes(agentes)
+    total_resueltos = sum(fila["resueltos"] for fila in ranking)
+    return render(request, "tickets/tablero.html", {
+        "ranking": ranking,
+        "total_resueltos": total_resueltos,
+    })
 
 
 @login_required
@@ -408,16 +419,28 @@ def red_areas(request):
     areas = list(Area.objects.order_by("nombre").prefetch_related("deriva_a"))
     red = red_de_areas(areas)
     filas = []
+    total_conexiones = 0
     for i in range(len(red.nombres)):
         nombre = red.nombres[i]
+        salen = red.grado(nombre)
+        total_conexiones += salen
+        celdas = [
+            {"destino": red.nombres[j], "valor": red.matriz[i][j]}
+            for j in range(len(red.nombres))
+        ]
         filas.append({
             "nombre": nombre,
             "valores": red.matriz[i],
-            "salen": red.grado(nombre),
+            "celdas": celdas,
+            "salen": salen,
             "llegan": red.grado_entrada(nombre),
         })
-    return render(request, "tickets/red_areas.html",
-                  {"nombres": red.nombres, "filas": filas})
+    return render(request, "tickets/red_areas.html", {
+        "nombres": red.nombres,
+        "filas": filas,
+        "total_areas": len(red.nombres),
+        "total_conexiones": total_conexiones,
+    })
 
 
 @login_required

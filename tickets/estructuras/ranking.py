@@ -49,12 +49,24 @@ def heap_sort(lista):
 
 def ranking_agentes(agentes):
     """Ranking de agentes por tickets resueltos, ordenado con heap_sort."""
-    datos = [(a.tickets_resueltos.count(), a.username) for a in agentes]
+    datos = []
+    for a in agentes:
+        resueltos = getattr(a, "num_resueltos", None)
+        if resueltos is None:
+            resueltos = a.tickets_resueltos.count()
+        datos.append((resueltos, a.username))
     ordenados = heap_sort(datos)
 
+    max_resueltos = ordenados[0][0] if ordenados else 0
     ranking = []
     puesto = 1
     for resueltos, nombre in ordenados:
-        ranking.append({"puesto": puesto, "agente": nombre, "resueltos": resueltos})
+        porcentaje = round((resueltos / max_resueltos) * 100) if max_resueltos > 0 else 0
+        ranking.append({
+            "puesto": puesto,
+            "agente": nombre,
+            "resueltos": resueltos,
+            "porcentaje": porcentaje,
+        })
         puesto += 1
     return ranking

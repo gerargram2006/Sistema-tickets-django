@@ -34,136 +34,168 @@
     </div>
 </section>
 
-<div style="max-width: 860px;">
-    <div class="surface-card">
-        <div class="card-body">
-            <div class="ticket-meta mb-4">
-                <span class="status-pill
-                    {% if ticket.estado == 'abierto' %}status-open
-                    {% elif ticket.estado == 'en_progreso' %}status-progress
-                    {% else %}status-complete{% endif %}">
-                    {{ ticket.get_estado_display }}
-                </span>
-                <span><i>●</i> Impacto {{ ticket.impacto }}/5 ({{ ticket.get_impacto_display }})</span>
-                <span><i>◎</i> Prioridad {{ ticket.prioridad|floatformat:0 }}</span>
-            </div>
-            <dl class="row mb-0 gy-2">
-                <dt class="col-sm-3 text-muted">Área</dt>
-                <dd class="col-sm-9">
-                    {% if ticket.area %}
-                        {{ ticket.area.nombre }}
-                        <a href="{% url 'ruta_areas' %}?desde={{ ticket.area.nombre|urlencode }}" class="ms-2 small text-decoration-none">Calcular ruta →</a>
-                    {% else %}
-                        <span class="text-muted">Sin área asignada</span>
-                    {% endif %}
-                </dd>
-                <dt class="col-sm-3 text-muted">Agente</dt>
-                <dd class="col-sm-9">
-                    {% if ticket.agente_asignado %}
-                        {{ ticket.agente_asignado.get_full_name|default:ticket.agente_asignado.username }}
-                    {% else %}
-                        <span class="text-muted">Sin asignar</span>
-                    {% endif %}
-                </dd>
-                <dt class="col-sm-3 text-muted">Categoría</dt>
-                <dd class="col-sm-9">{{ ticket.categoria|default:"Sin categoría" }}</dd>
-                <dt class="col-sm-3 text-muted">Creado por</dt>
-                <dd class="col-sm-9">{{ ticket.creado_por|default:"Sin asignar" }}</dd>
-                {% if ticket.resuelto_por %}
-                <dt class="col-sm-3 text-muted">Resuelto por</dt>
-                <dd class="col-sm-9">{{ ticket.resuelto_por }}</dd>
-                {% endif %}
-                <dt class="col-sm-3 text-muted">Fecha</dt>
-                <dd class="col-sm-9">{{ ticket.creado }}</dd>
-                <dt class="col-sm-3 text-muted">Descripción</dt>
-                <dd class="col-sm-9">{{ ticket.descripcion }}</dd>
-            </dl>
-        </div>
-    </div>
-
-    <div class="surface-card mt-4">
-        <div class="card-body">
-            <h5 class="card-title fw-bold mb-3">Historial de comentarios</h5>
-            {% if comentario_actual %}
-                <div class="p-3 rounded-3 bg-light border mb-3">
-                    <p class="mb-1 small text-muted"><strong class="text-dark">{{ comentario_actual.autor }}</strong> · {{ comentario_actual.fecha }}</p>
-                    <p class="mb-0">{{ comentario_actual.texto }}</p>
-                </div>
-                <div class="d-flex gap-2">
-                    {% if hay_anterior %}
-                        <a href="?pos={{ pos|add:"-1" }}" class="btn btn-sm btn-outline-secondary">&larr; Anterior</a>
-                    {% endif %}
-                    {% if hay_siguiente %}
-                        <a href="?pos={{ pos|add:"1" }}" class="btn btn-sm btn-outline-secondary">Siguiente &rarr;</a>
-                    {% endif %}
-                </div>
-                {% if comentarios|length > 1 %}
-                <details class="mt-3">
-                    <summary class="small fw-semibold text-primary" style="cursor: pointer;">Ver hilo completo ({{ comentarios|length }})</summary>
-                    <div class="mt-2 d-flex flex-column gap-2">
-                        {% for c in comentarios %}
-                        <div class="p-2 rounded-3 border bg-white">
-                            <p class="mb-1 small text-muted"><strong class="text-dark">{{ c.autor }}</strong> · {{ c.fecha }}</p>
-                            <p class="mb-0 small">{{ c.texto }}</p>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </details>
-                {% endif %}
-            {% else %}
-                <p class="text-muted mb-0">Este ticket no tiene comentarios todavía.</p>
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="surface-card mt-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <h5 class="card-title fw-bold mb-0">Historial de estados</h5>
-                {% if puede_deshacer %}
-                <form method="post" action="{% url 'deshacer_ultimo_estado' ticket.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-secondary">Deshacer último cambio</button>
-                </form>
-                {% endif %}
-            </div>
-            {% if historial_estados %}
-            <ul class="list-unstyled mb-0">
-                {% for cambio in historial_estados %}
-                <li class="d-flex flex-wrap gap-2 py-2 border-bottom">
-                    <span class="text-muted small">{{ cambio.fecha }}</span>
-                    <span>
-                        {% if cambio.estado_anterior %}
-                            <strong>{{ cambio.get_estado_anterior_display }}</strong> →
-                        {% else %}
-                            Creado como
-                        {% endif %}
-                        <strong>{{ cambio.get_estado_nuevo_display }}</strong>
-                        {% if cambio.usuario %} · {{ cambio.usuario.username }}{% endif %}
+<div class="detail-layout">
+    <div class="detail-main">
+        <div class="surface-card">
+            <div class="card-body">
+                <div class="ticket-meta mb-4">
+                    <span class="status-pill
+                        {% if ticket.estado == 'abierto' %}status-open
+                        {% elif ticket.estado == 'en_progreso' %}status-progress
+                        {% else %}status-complete{% endif %}">
+                        {{ ticket.get_estado_display }}
                     </span>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p class="text-muted mb-0">Sin cambios de estado registrados.</p>
-            {% endif %}
+                    <span><i>●</i> Impacto {{ ticket.impacto }}/5 ({{ ticket.get_impacto_display }})</span>
+                    <span><i>◎</i> Prioridad {{ ticket.prioridad|floatformat:0 }}</span>
+                </div>
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-2" style="letter-spacing: .6px;">Descripción del problema</h2>
+                <p class="mb-0" style="line-height: 1.65;">{{ ticket.descripcion|linebreaksbr }}</p>
+            </div>
         </div>
+
+        <div class="surface-card mt-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="card-title fw-bold mb-0">Historial de comentarios</h5>
+                    {% if comentarios %}
+                    <span class="badge rounded-pill text-bg-light border text-secondary">
+                        Comentario {{ pos|add:"1" }} de {{ comentarios|length }}
+                    </span>
+                    {% endif %}
+                </div>
+                {% if comentario_actual %}
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <p class="mb-1 small text-muted"><strong class="text-dark">{{ comentario_actual.autor }}</strong> · {{ comentario_actual.fecha }}</p>
+                        <p class="mb-0">{{ comentario_actual.texto }}</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if hay_anterior %}
+                            <a href="?pos={{ pos|add:"-1" }}" class="btn btn-sm btn-outline-secondary">&larr; Anterior</a>
+                        {% endif %}
+                        {% if hay_siguiente %}
+                            <a href="?pos={{ pos|add:"1" }}" class="btn btn-sm btn-outline-secondary">Siguiente &rarr;</a>
+                        {% endif %}
+                    </div>
+                    {% if comentarios|length > 1 %}
+                    <details class="mt-3">
+                        <summary class="small fw-semibold text-primary" style="cursor: pointer;">Ver hilo completo ({{ comentarios|length }})</summary>
+                        <div class="mt-2 d-flex flex-column gap-2">
+                            {% for c in comentarios %}
+                            <div class="p-2 rounded-3 border {% if forloop.counter0 == pos %}border-primary bg-primary-subtle{% else %}bg-white{% endif %}">
+                                <p class="mb-1 small text-muted">
+                                    <strong class="text-dark">{{ c.autor }}</strong> · {{ c.fecha }}
+                                    {% if forloop.counter0 == pos %}<span class="badge text-bg-primary ms-1">Actual</span>{% endif %}
+                                </p>
+                                <p class="mb-0 small">{{ c.texto }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted mb-0">Este ticket no tiene comentarios todavía.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if puede_editar %}
+        <div class="surface-card mt-4">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3">Agregar comentario</h5>
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <div class="mb-2">{{ comentario_form.texto }}</div>
+                    {% for error in comentario_form.texto.errors %}
+                        <div class="text-danger small mb-2">{{ error }}</div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary btn-sm">Publicar comentario</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
     </div>
 
-    {% if puede_editar %}
-    <div class="surface-card mt-4">
-        <div class="card-body">
-            <h5 class="card-title fw-bold mb-3">Agregar comentario</h5>
-            <form method="post" action="">
-                {% csrf_token %}
-                <div class="mb-2">{{ comentario_form.texto }}</div>
-                {% for error in comentario_form.texto.errors %}
-                    <div class="text-danger small mb-2">{{ error }}</div>
-                {% endfor %}
-                <button type="submit" class="btn btn-primary btn-sm">Publicar comentario</button>
-            </form>
+    <aside class="detail-side">
+        <div class="surface-card">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3">Detalles del ticket</h5>
+                <dl class="detail-dl mb-0">
+                    <div>
+                        <dt>Área</dt>
+                        <dd>
+                            {% if ticket.area %}
+                                {{ ticket.area.nombre }}
+                                <a href="{% url 'ruta_areas' %}?desde={{ ticket.area.nombre|urlencode }}" class="d-block small text-decoration-none mt-1">Calcular ruta →</a>
+                            {% else %}
+                                <span class="text-muted">Sin área asignada</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Agente</dt>
+                        <dd>
+                            {% if ticket.agente_asignado %}
+                                {{ ticket.agente_asignado.get_full_name|default:ticket.agente_asignado.username }}
+                            {% else %}
+                                <span class="text-muted">Sin asignar</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Categoría</dt>
+                        <dd>{{ ticket.categoria|default:"Sin categoría" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Creado por</dt>
+                        <dd>{{ ticket.creado_por|default:"Sin asignar" }}</dd>
+                    </div>
+                    {% if ticket.resuelto_por %}
+                    <div>
+                        <dt>Resuelto por</dt>
+                        <dd>{{ ticket.resuelto_por }}</dd>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <dt>Fecha de creación</dt>
+                        <dd>{{ ticket.creado }}</dd>
+                    </div>
+                </dl>
+            </div>
         </div>
-    </div>
-    {% endif %}
+
+        <div class="surface-card mt-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="card-title fw-bold mb-0">Historial de estados</h5>
+                    {% if puede_deshacer %}
+                    <form method="post" action="{% url 'deshacer_ultimo_estado' ticket.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Deshacer último cambio</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% if historial_estados %}
+                <ul class="list-unstyled mb-0">
+                    {% for cambio in historial_estados %}
+                    <li class="d-flex flex-column gap-1 py-2 border-bottom">
+                        <span class="text-muted small">{{ cambio.fecha }}</span>
+                        <span class="small">
+                            {% if cambio.estado_anterior %}
+                                <strong>{{ cambio.get_estado_anterior_display }}</strong> →
+                            {% else %}
+                                Creado como
+                            {% endif %}
+                            <strong>{{ cambio.get_estado_nuevo_display }}</strong>
+                            {% if cambio.usuario %} · {{ cambio.usuario.username }}{% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted small mb-0">Sin cambios de estado registrados.</p>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
 </div>
 {% endblock %}

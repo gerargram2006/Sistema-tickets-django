@@ -15,8 +15,8 @@
 {% if areas %}
 <div class="surface-card mb-4">
   <div class="card-body">
-    <form method="get" class="row g-3 align-items-end">
-      <div class="col-md-5">
+    <form method="get" id="rutaForm" class="row g-3 align-items-end">
+      <div class="col-md-4">
         <label for="desde" class="form-label fw-semibold small">Desde</label>
         <select id="desde" name="desde" class="form-select">
           {% for area in areas %}
@@ -24,7 +24,10 @@
           {% endfor %}
         </select>
       </div>
-      <div class="col-md-5">
+      <div class="col-md-2 d-flex justify-content-center">
+        <button type="button" id="swapAreasBtn" class="btn btn-outline-secondary w-100" title="Intercambiar origen y destino">⇄ Invertir</button>
+      </div>
+      <div class="col-md-4">
         <label for="hasta" class="form-label fw-semibold small">Hasta</label>
         <select id="hasta" name="hasta" class="form-select">
           {% for area in areas %}
@@ -47,9 +50,18 @@
 
 {% if ruta %}
 <div class="alert alert-success border-0 shadow-sm rounded-4 p-4">
-  <div class="small text-uppercase fw-bold mb-1">Ruta óptima encontrada</div>
-  <div class="fs-5 fw-bold">{{ ruta|join:" → " }}</div>
-  <div class="small mt-1">{{ ruta|length|add:"-1" }} derivaciones</div>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="small text-uppercase fw-bold">Ruta óptima encontrada</div>
+    {% with saltos=ruta|length|add:"-1" %}
+    <span class="badge text-bg-success">{{ saltos }} {% if saltos == 1 %}derivación{% else %}derivaciones{% endif %}</span>
+    {% endwith %}
+  </div>
+  <div class="bfs-path">
+    {% for paso in ruta %}
+      <span class="bfs-node">{{ paso }}</span>
+      {% if not forloop.last %}<span class="bfs-arrow" aria-hidden="true">→</span>{% endif %}
+    {% endfor %}
+  </div>
 </div>
 {% elif ruta is not None %}
 <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4">
@@ -64,4 +76,24 @@
   </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const btn = document.getElementById("swapAreasBtn");
+    const desde = document.getElementById("desde");
+    const hasta = document.getElementById("hasta");
+    const form = document.getElementById("rutaForm");
+    if (!btn || !desde || !hasta || !form) return;
+    btn.addEventListener("click", function () {
+      const tmp = desde.value;
+      desde.value = hasta.value;
+      hasta.value = tmp;
+      if (desde.value && hasta.value) {
+        form.submit();
+      }
+    });
+  })();
+</script>
 {% endblock %}

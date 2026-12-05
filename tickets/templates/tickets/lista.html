@@ -32,28 +32,28 @@
 
 {% if resumen %}
 <section class="kpi-strip" aria-label="Resumen de tickets">
-    <a href="{% url 'lista_tickets' %}" class="kpi-card {% if estado_actual == '' %}active{% endif %}">
+    <a href="{% url 'lista_tickets' %}{% if categoria_actual %}?categoria={{ categoria_actual|urlencode }}{% endif %}" class="kpi-card {% if estado_actual == '' %}active{% endif %}">
         <div class="kpi-meta">
             <span class="kpi-label">Total</span>
             <span class="kpi-value">{{ resumen.total }}</span>
         </div>
         <span class="kpi-indicator" aria-hidden="true"></span>
     </a>
-    <a href="?estado=abierto" class="kpi-card kpi-open {% if estado_actual == 'abierto' %}active{% endif %}">
+    <a href="?estado=abierto{% if categoria_actual %}&categoria={{ categoria_actual|urlencode }}{% endif %}" class="kpi-card kpi-open {% if estado_actual == 'abierto' %}active{% endif %}">
         <div class="kpi-meta">
             <span class="kpi-label">Abiertos</span>
             <span class="kpi-value">{{ resumen.abiertos }}</span>
         </div>
         <span class="kpi-indicator" aria-hidden="true"></span>
     </a>
-    <a href="?estado=en_progreso" class="kpi-card kpi-progress {% if estado_actual == 'en_progreso' %}active{% endif %}">
+    <a href="?estado=en_progreso{% if categoria_actual %}&categoria={{ categoria_actual|urlencode }}{% endif %}" class="kpi-card kpi-progress {% if estado_actual == 'en_progreso' %}active{% endif %}">
         <div class="kpi-meta">
             <span class="kpi-label">En progreso</span>
             <span class="kpi-value">{{ resumen.en_progreso }}</span>
         </div>
         <span class="kpi-indicator" aria-hidden="true"></span>
     </a>
-    <a href="?estado=completado" class="kpi-card kpi-complete {% if estado_actual == 'completado' %}active{% endif %}">
+    <a href="?estado=completado{% if categoria_actual %}&categoria={{ categoria_actual|urlencode }}{% endif %}" class="kpi-card kpi-complete {% if estado_actual == 'completado' %}active{% endif %}">
         <div class="kpi-meta">
             <span class="kpi-label">Completados</span>
             <span class="kpi-value">{{ resumen.completados }}</span>
@@ -92,7 +92,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input id="buscar-ticket" type="search" class="form-control" placeholder="Buscar por título, descripción o #ID...">
+        <input id="buscar-ticket" type="search" class="form-control" placeholder="Buscar por título, categoría, área o #ID...">
     </div>
     {% if categoria_actual %}
     <div class="active-cat-chip">
@@ -114,7 +114,7 @@
 {% if tickets %}
 <div class="ticket-grid" id="ticketGrid">
     {% for ticket in tickets %}
-        <article class="ticket-card status-{{ ticket.estado }}" data-search="#{{ ticket.id }} {{ ticket.titulo|lower }} {{ ticket.descripcion|lower }}">
+        <article class="ticket-card status-{{ ticket.estado }}" data-search="#{{ ticket.id }} {{ ticket.titulo|lower }} {{ ticket.descripcion|lower }} {{ ticket.categoria.nombre|default:''|lower }} {{ ticket.area.nombre|default:''|lower }}">
             <div class="card-body">
                 <div class="ticket-card-top">
                     <span class="ticket-number">Ticket #{{ ticket.id }}</span>

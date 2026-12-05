@@ -809,3 +809,44 @@ class AdminPanelMejorasTests(TestCase):
         self.assertContains(resp, "Tomar siguiente (FIFO)")
 
 
+class MejorasPortalTests(TestCase):
+    def setUp(self):
+        self.cliente = User.objects.create_user("cliente_mejoras", password="ClaveSegura123!")
+        self.cat_hw, _ = Categoria.objects.get_or_create(nombre="Hardware", defaults={"peso": 2})
+
+    def test_busqueda_binaria_articulo_insensible_a_mayusculas(self):
+        Articulo.objects.create(titulo="Estados de un Ticket", contenido="Detalle de estados.")
+        self.client.force_login(self.cliente)
+        resp = self.client.get("/articulos/?q=estados+de+un+ticket")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Coincidencia exacta")
+        self.assertContains(resp, "Estados de un Ticket")
+
+    def test_kpis_conservan_filtro_categoria(self):
+        Ticket.objects.create(
+            titulo="Falla en monitor",
+            descripcion="El monitor no enciende desde hoy.",
+            creado_por=self.cliente,
+            categoria=self.cat_hw,
+        )
+        self.client.force_login(self.cliente)
+        resp = self.client.get("/?categoria=Hardware")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "?estado=abierto&categoria=Hardware")
+
+    def test_ruta_areas_pluralizacion_y_red_clicable(self):
+        a1 = Area.objects.create(nombre="Mesa de Ayuda")
+        a2 = Area.objects.create(nombre="Soporte Nivel 2")
+        a1.deriva_a.add(a2)
+        self.client.force_login(self.cliente)
+
+        resp_red = self.client.get("/areas/red/")
+        self.assertEqual(resp_red.status_code, 200)
+        self.assertContains(resp_red, "desde=Mesa%20de%20Ayuda&hasta=Soporte%20Nivel%202")
+
+        resp_ruta = self.client.get("/areas/ruta/?desde=Mesa+de+Ayuda&hasta=Soporte+Nivel+2")
+        self.assertEqual(resp_ruta.status_code, 200)
+        self.assertContains(resp_ruta, "1 derivación")
+
+
+
