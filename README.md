@@ -1,4 +1,4 @@
-# 🎫 Sistema de Gestión de Tickets de Soporte
+# Sistema de Gestión de Tickets de Soporte
 
 ![Django](https://img.shields.io/badge/Django-6.1.1-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -8,11 +8,9 @@
 
 Proyecto del portafolio de **Estructuras de Datos y Algoritmos (Tecsup)**, desarrollado con Django. Implementa pilas, colas FIFO y circulares, listas doblemente enlazadas, árboles genéricos, árboles de expresión postfija, BST balanceado, MinHeap/MaxHeap (HeapSort) y grafos dirigidos con BFS sobre un sistema real de mesa de ayuda.
 
-> 🌐 **Aplicación desplegada en vivo:** [https://gerargram2006.pythonanywhere.com](https://gerargram2006.pythonanywhere.com)
-
 ---
 
-## 👥 Integrantes
+## Integrantes
 
 - **Hugo Flores Merma**
 - **Gerar Camma**
@@ -20,7 +18,7 @@ Proyecto del portafolio de **Estructuras de Datos y Algoritmos (Tecsup)**, desar
 
 ---
 
-## 🛠️ Tecnologías utilizadas
+## Tecnologías utilizadas
 
 | Capa | Tecnología | Uso en el proyecto |
 |---|---|---|
@@ -33,7 +31,7 @@ Proyecto del portafolio de **Estructuras de Datos y Algoritmos (Tecsup)**, desar
 
 ---
 
-## 🚀 Cómo ejecutar en local
+## Cómo ejecutar en local
 
 ```bash
 python -m venv venv
@@ -49,7 +47,7 @@ venv/bin/python manage.py runserver
 - **Panel administrativo:** http://127.0.0.1:8000/admin/
 - **Registro público (solo Clientes):** http://127.0.0.1:8000/cuentas/registro/
 
-## 🔐 Usuarios y roles de prueba
+## Usuarios y roles de prueba
 
 El sistema usa control de acceso basado en roles (**RBAC**) mediante los grupos `Cliente` y `Agente` (más `is_superuser`):
 - **Clientes:** pueden registrarse desde `/cuentas/registro/` (se asignan automáticamente al grupo `Cliente`, sin acceso a `/admin/`) y solo ven sus propios tickets.
@@ -209,7 +207,7 @@ Guarda un par `(área de origen, área de destino)` usando sus claves primarias 
 
 ## Sistema publicado
 
-Enlace: https://TU_USUARIO.pythonanywhere.com
+Enlace: https://gerargram2006.pythonanywhere.com
 
 ```mermaid
 graph LR
