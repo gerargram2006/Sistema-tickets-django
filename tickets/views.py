@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group, User
 from django.db.models import Count, Q
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect, reverse
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
@@ -484,3 +484,8 @@ def registro_cliente(request):
     else:
         form = RegistroClienteForm()
     return render(request, "registration/registro.html", {"form": form})
+
+
+def healthz(request):
+    """Endpoint ligero de verificación de estado para despliegues en la nube."""
+    return JsonResponse({"status": "ok"})

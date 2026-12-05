@@ -1,1 +1,2 @@
-web: python manage.py migrate && python manage.py collectstatic --noinput && gunicorn config.wsgi --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+release: python manage.py migrate --noinput && python manage.py collectstatic --noinput && python manage.py datos_demo
+web: gunicorn config.wsgi --workers 2 --threads 4 --bind 0.0.0.0:$PORT

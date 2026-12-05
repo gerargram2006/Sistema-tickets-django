@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Error del servidor (500) · Soporte</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f3f6fb;
+            color: #17233c;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 440px;
+            padding: 36px 30px;
+            border-radius: 20px;
+            border: 1px solid #dfe6f2;
+            background: #ffffff;
+            text-align: center;
+            box-shadow: 0 16px 36px rgba(23, 35, 60, 0.08);
+        }
+        .mark {
+            display: inline-grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 16px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #2e3a6a 0%, #1d2549 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 14px;
+        }
+        .eyebrow {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #b42334;
+            margin-bottom: 6px;
+        }
+        h1 { margin: 0 0 10px; font-size: 24px; }
+        p { margin: 0 0 24px; color: #647187; line-height: 1.5; font-size: 14.5px; }
+        a {
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 16px;
+            border-radius: 11px;
+            background: #27325c;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        a:hover { background: #1c2445; }
+    </style>
+</head>
+<body>
+<main class="card">
+    <div class="mark" aria-hidden="true">ST</div>
+    <span class="eyebrow">Error 500</span>
+    <h1>Ocurrió un error interno</h1>
+    <p>Estamos presentando un inconveniente temporal en el servidor. Intenta nuevamente en unos momentos.</p>
+    <a href="/">Volver al inicio</a>
+</main>
+</body>
+</html>

@@ -848,5 +848,19 @@ class MejorasPortalTests(TestCase):
         self.assertEqual(resp_ruta.status_code, 200)
         self.assertContains(resp_ruta, "1 derivación")
 
+    def test_healthz_responde_ok_sin_autenticacion(self):
+        resp = self.client.get("/healthz/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"status": "ok"})
+
+    def test_plantillas_error_404_y_500_renderizan(self):
+        from django.template.loader import render_to_string
+
+        html_404 = render_to_string("404.html")
+        html_500 = render_to_string("500.html")
+        self.assertIn("Página no encontrada", html_404)
+        self.assertIn("Error 500", html_500)
+
+
 
 
