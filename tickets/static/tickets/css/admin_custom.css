@@ -792,6 +792,8 @@ body, #content, #nav-sidebar, .module, #changelist, #changelist-filter {
 
 @media (max-width: 767px) {
     html, body, #container, #main, #content {
+        min-width: 0 !important;
+        width: 100% !important;
         max-width: 100vw !important;
         overflow-x: hidden !important;
         box-sizing: border-box !important;
