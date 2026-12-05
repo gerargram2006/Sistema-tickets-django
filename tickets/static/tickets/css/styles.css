@@ -1063,23 +1063,124 @@ details[open] > summary .cat-caret {
     background: #f1f4f9;
 }
 
-/* Responsive */
+/* Responsive — Tablets y Teléfonos */
 @media (max-width: 992px) {
-    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ticket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .detail-layout { grid-template-columns: 1fr; }
-    .app-navbar .navbar-collapse { padding-top: 14px; }
-    .app-nav { margin: 0 0 12px !important; }
+    .app-main { padding: 28px 22px 44px; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ticket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .detail-layout { grid-template-columns: 1fr; gap: 18px; }
+
+    .app-navbar .navbar-collapse {
+        margin-top: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+    }
+    .app-nav {
+        margin: 0 0 14px !important;
+        gap: 4px;
+    }
+    .app-nav .nav-link {
+        padding: 10px 14px !important;
+        border-radius: 10px;
+    }
+    .categories-dropdown {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        max-height: 320px;
+        overflow-y: auto;
+        box-shadow: none;
+        border: 1px solid var(--line);
+        margin-top: 6px;
+    }
+    .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-bottom: 6px;
+    }
+    .nav-actions .btn-new-ticket {
+        flex: 1;
+        text-align: center;
+    }
 }
 
 @media (max-width: 650px) {
-    .app-main { padding: 24px 16px 40px; }
-    .app-footer-inner { padding: 0 16px; }
-    .page-header { align-items: flex-start; flex-direction: column; gap: 14px; }
-    .filter-bar { padding: 14px; }
-    .search-box, .filter-select-wrap, .filter-select-wrap .form-select { width: 100%; max-width: none; }
-    .ticket-grid { grid-template-columns: 1fr; }
-    .timeline { grid-template-columns: 1fr; }
-    .login-card { padding: 28px 22px; }
+    html, body { overflow-x: hidden; }
+    .app-main { padding: 20px 14px 36px; }
+    .app-footer-inner {
+        padding: 0 14px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .footer-links { gap: 4px; }
+    .footer-links a { padding: 5px 8px; font-size: 12.5px; }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .page-header h1 { font-size: 24px; line-height: 1.2; }
+    .page-header p { font-size: 14px; }
+    .fifo-action-form,
+    .btn-fifo {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .kpi-card { padding: 14px 14px; }
+    .kpi-value { font-size: 24px; }
+    .kpi-label { font-size: 11px; }
+
+    .filter-bar {
+        padding: 12px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-box,
+    .filter-select-wrap,
+    .filter-select-wrap .form-select {
+        width: 100%;
+        max-width: none;
+    }
+    .filter-select-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .priority-list li {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .priority-list li a {
+        flex: 1 1 100%;
+        order: 3;
+    }
+
+    .ticket-grid { grid-template-columns: 1fr; gap: 14px; }
+    .ticket-card .card-body { padding: 18px; }
+    .ticket-card-footer { padding: 12px 18px; }
+
+    .project-progress { padding: 18px 14px; margin-top: 28px; }
+    .progress-heading h2 { font-size: 19px; }
+    .timeline { grid-template-columns: 1fr; gap: 10px; }
+
+    .surface-card .card-body { padding: 16px; }
+    .bfs-node { font-size: 13px; padding: 6px 11px; }
+    .bfs-arrow { font-size: 15px; }
+
+    .login-page { padding: 16px 12px; }
+    .login-card { padding: 24px 18px; border-radius: 18px; }
+    .login-card h1 { font-size: 23px; }
+}
+
+@media (max-width: 400px) {
+    .kpi-strip { grid-template-columns: 1fr; }
+    .app-brand small { display: none; }
 }

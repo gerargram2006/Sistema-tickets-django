@@ -784,11 +784,49 @@ body, #content, #nav-sidebar, .module, #changelist, #changelist-filter {
         margin-left: 0;
         width: 100%;
     }
+    #changelist .results {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
     .adm-kpi-grid { grid-template-columns: 1fr; }
-    #header, div.breadcrumbs, #content { padding-left: 16px; padding-right: 16px; }
+    #header {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    #user-tools {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        text-align: left;
+    }
+    button.theme-toggle {
+        margin-left: 0;
+    }
+    div.breadcrumbs, #content { padding-left: 14px; padding-right: 14px; }
+    .adm-hero { padding: 16px; }
+    .adm-quick-actions { width: 100%; }
+    .adm-qa-btn { flex: 1 1 auto; justify-content: center; }
+    #changelist .actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    #changelist .actions .adm-action-controls,
+    #changelist .actions select,
+    #changelist .actions .adm-action-btn {
+        width: 100%;
+        min-width: 0;
+    }
+    #changelist .actions .adm-action-counter {
+        margin-left: 0;
+        text-align: center;
+    }
 }
 
 /* Badges de estado en el listado de tickets */
