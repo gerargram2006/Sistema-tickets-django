@@ -12,7 +12,7 @@ Proyecto del portafolio de **Estructuras de Datos y Algoritmos (Tecsup)**, desar
 
 ## Integrantes
 
-- **Hugo Flores Merma**
+- **Hugo Florez Merma**
 - **Gerar Camma**
 - **Samuel Llallacachi Salhua**
 
